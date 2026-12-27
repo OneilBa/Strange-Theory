@@ -92,14 +92,19 @@ public class SceneBuilder : Editor
             npc.name = "NPC_Girl";
             npc.AddComponent<NPCController>();
 
-            // Drop her feet onto the floor (y = 0) no matter the export pivot.
-            Bounds b = new Bounds(npc.transform.position, Vector3.zero);
-            bool first = true;
-            foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
+            // The source .obj is exported in different units than the house, so
+            // she can come in gigantic. Auto-fit her to a natural human height
+            // (1.7 m) so she always matches the house scale, no matter the units.
+            const float targetHeight = 1.7f; // metres
+            Bounds b = MeasureBounds(npc);
+            if (b.size.y > 0.0001f)
             {
-                if (first) { b = r.bounds; first = false; }
-                else b.Encapsulate(r.bounds);
+                float scale = targetHeight / b.size.y;
+                npc.transform.localScale = Vector3.one * scale;
             }
+
+            // Re-measure after scaling, then drop her feet onto the floor (y = 0).
+            b = MeasureBounds(npc);
             npc.transform.position = new Vector3(0f, -b.min.y, -3f);
         }
 
@@ -131,6 +136,19 @@ public class SceneBuilder : Editor
 
         Debug.Log("Strange Theory scene built! Press the Play button (top center). " +
                   "WASD to move, mouse to look, Esc to free the cursor.");
+    }
+
+    // Measures the combined world-space bounds of every mesh in an object.
+    static Bounds MeasureBounds(GameObject go)
+    {
+        Bounds b = new Bounds(go.transform.position, Vector3.zero);
+        bool first = true;
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+        {
+            if (first) { b = r.bounds; first = false; }
+            else b.Encapsulate(r.bounds);
+        }
+        return b;
     }
 }
 #endif
