@@ -1,0 +1,135 @@
+#if UNITY_EDITOR
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.IO;
+using System.Linq;
+
+/// <summary>
+/// One-click level builder for "Strange Theory".
+///
+/// In Unity:  Tools  ->  Build Strange Theory Scene
+///
+/// It builds a fresh scene containing:
+///   - a directional "sun" light + soft ambient
+///   - a big ground plane you can stand on
+///   - the House (loaded from the .glb, with collision)
+///   - the Girl NPC (loaded from the .obj, standing on the floor)
+///   - a first-person Player (capsule + camera + controls)
+///
+/// Everything is created from the assets already in the project, so you
+/// never have to place anything by hand.
+/// </summary>
+public class SceneBuilder : Editor
+{
+    // Paths to the imported models (relative to the project root).
+    const string HousePath = "Assets/Models/House (furniture)/source/Sketchfab_2026_11_13_15_18_41.glb";
+    const string NpcPath   = "Assets/Models/Character Model/source/girl_complete_03.obj";
+    const string ScenePath = "Assets/Scenes/StrangeTheory.unity";
+
+    [MenuItem("Tools/Build Strange Theory Scene")]
+    public static void Build()
+    {
+        // --- 1. Start a clean, empty scene ---
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        // --- 2. Lights ---
+        GameObject sun = new GameObject("Sun");
+        Light sunLight = sun.AddComponent<Light>();
+        sunLight.type = LightType.Directional;
+        sunLight.intensity = 1.3f;
+        sunLight.shadows = LightShadows.Soft;
+        sun.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
+
+        // Soft ambient fill so shadows aren't pure black.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+
+        // --- 3. Ground ---
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Ground";
+        ground.transform.position = Vector3.zero;
+        ground.transform.localScale = new Vector3(50f, 1f, 50f); // 500 x 500 units
+        Material groundMat = new Material(Shader.Find("Standard"));
+        groundMat.color = new Color(0.32f, 0.38f, 0.30f); // muted grass/stone tone
+        ground.GetComponent<Renderer>().material = groundMat;
+        // A plane already comes with a MeshCollider -> you can stand on it.
+
+        // --- 4. House ---
+        GameObject housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HousePath);
+        if (housePrefab == null)
+        {
+            Debug.LogError("[SceneBuilder] House not found at: " + HousePath +
+                "\nMake sure glTFast imported the .glb (Window > Package Manager > glTFast).");
+        }
+        else
+        {
+            GameObject house = (GameObject)PrefabUtility.InstantiatePrefab(housePrefab);
+            house.name = "House";
+            house.transform.position = Vector3.zero;
+
+            // Give every mesh in the house a collider so you can't walk
+            // through walls/floor. Non-convex is fine for static scenery.
+            foreach (MeshFilter mf in house.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                MeshCollider mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                mc.convex = false;
+            }
+        }
+
+        // --- 5. Girl NPC ---
+        GameObject npcPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(NpcPath);
+        if (npcPrefab == null)
+        {
+            Debug.LogError("[SceneBuilder] NPC not found at: " + NpcPath);
+        }
+        else
+        {
+            GameObject npc = (GameObject)PrefabUtility.InstantiatePrefab(npcPrefab);
+            npc.name = "NPC_Girl";
+            npc.AddComponent<NPCController>();
+
+            // Drop her feet onto the floor (y = 0) no matter the export pivot.
+            Bounds b = new Bounds(npc.transform.position, Vector3.zero);
+            bool first = true;
+            foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
+            {
+                if (first) { b = r.bounds; first = false; }
+                else b.Encapsulate(r.bounds);
+            }
+            npc.transform.position = new Vector3(0f, -b.min.y, -3f);
+        }
+
+        // --- 6. First-person Player ---
+        GameObject player = new GameObject("Player");
+        player.transform.position = new Vector3(0f, 0.5f, 6f);
+
+        CharacterController cc = player.AddComponent<CharacterController>();
+        cc.height = 1.8f;
+        cc.radius = 0.3f;
+        cc.center = new Vector3(0f, 0.9f, 0f);
+        player.AddComponent<FirstPersonController>();
+
+        GameObject cam = new GameObject("PlayerCamera");
+        cam.transform.SetParent(player.transform);
+        cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+        Camera camera = cam.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.Color;
+        camera.backgroundColor = new Color(0.53f, 0.71f, 0.92f); // sky blue
+        camera.fieldOfView = 70f;
+        camera.nearClipPlane = 0.1f;
+        camera.farClipPlane = 1000f;
+        cam.tag = "MainCamera";
+
+        // --- 7. Save the scene ---
+        Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("Strange Theory scene built! Press the Play button (top center). " +
+                  "WASD to move, mouse to look, Esc to free the cursor.");
+    }
+}
+#endif
