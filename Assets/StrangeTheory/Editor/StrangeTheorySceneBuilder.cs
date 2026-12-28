@@ -1,0 +1,1027 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace StrangeTheory.EditorTools
+{
+    /// <summary>
+    /// Strange Theory — one-click scene builder.
+    ///
+    /// MENU:  Tools > Strange Theory > Build Main Scene
+    ///
+    /// What it does (in order):
+    ///   1. Finds your assets anywhere under Assets/
+    ///        - House:   HouseFurniture/source/Sketchfab_*.glb
+    ///        - Girl:    CharacterModel/source/model/Alice.fbx
+    ///        - Clips:   GameAnimations/*.fbx   (Mixamo, retargeted)
+    ///   2. Sets Alice + every animation clip to Rig = Humanoid, so the
+    ///      Mixamo clips retarget onto Alice's Character Creator rig.
+    ///   3. Builds Assets/StrangeTheory/Animations/NpcGirl.controller
+    ///      (Idle is the default state; the other clips become states
+    ///      ready to use later, e.g. SittingTalking, Laughing, Walking).
+    ///   4. Creates a fresh empty scene and fills it with:
+    ///        - big Ground plane (with collider)
+    ///        - your House (centred on origin, sitting on y=0,
+    ///          wall/floor colliders added automatically)
+    ///        - NPC_Girl_Alice standing by the main entry, Idle playing,
+    ///          facing the player spawn, with collider + NpcGirl script
+    ///        - Player first-person controller (WASD + mouse look,
+    ///          Shift = sprint, Space = jump) with Main Camera
+    ///        - Directional Light sun + skybox lighting
+    ///   5. Saves everything to Assets/Scenes/MainScene.unity and puts
+    ///      it first in File > Build Settings.
+    ///
+    /// Running it again simply rebuilds the scene from scratch.
+    /// Requirements: the glTFast package (com.unity.cloud.gltfast, already
+    /// listed in Packages/manifest.json) so Unity can import the .glb house.
+    /// </summary>
+    public static class StrangeTheorySceneBuilder
+    {
+        private const string RootFolder = "Assets/StrangeTheory";
+        private const string AnimationsFolder = RootFolder + "/Animations";
+        private const string MaterialsFolder = RootFolder + "/Materials";
+        private const string ScenesFolder = "Assets/Scenes";
+        private const string ScenePath = ScenesFolder + "/MainScene.unity";
+        private const string ControllerPath = AnimationsFolder + "/NpcGirl.controller";
+        private const string GroundMaterialPath = MaterialsFolder + "/GroundMat.mat";
+
+        // Animation file (without extension, lower-case) -> Animator state name + loop flag.
+        // Only clips that actually exist in GameAnimations are used.
+        private static readonly Dictionary<string, StateSpec> AnimationStates =
+            new Dictionary<string, StateSpec>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "idle",                 new StateSpec("Idle",           true) },
+                { "walking",              new StateSpec("Walking",        true) },
+                { "sitting",              new StateSpec("Sitting",        true) },
+                { "sitting talking",      new StateSpec("SittingTalking", true) },
+                { "laughing",             new StateSpec("Laughing",       true) },
+                { "praying",              new StateSpec("Praying",        true) },
+                { "drunk walk",           new StateSpec("DrunkWalk",      true) },
+                { "female start walking", new StateSpec("WalkStart",      false) },
+                { "female stop walking",  new StateSpec("WalkStop",       false) },
+                { "right turn",           new StateSpec("RightTurn",      false) },
+                { "fallen idle",          new StateSpec("FallenIdle",     true) },
+                { "falling down",         new StateSpec("FallingDown",    false) },
+                { "female laying pose",   new StateSpec("LayingPose",     true) },
+            };
+
+        private class StateSpec
+        {
+            public readonly string StateName;
+            public readonly bool Loop;
+
+            public StateSpec(string stateName, bool loop)
+            {
+                StateName = stateName;
+                Loop = loop;
+            }
+        }
+
+        [MenuItem("Tools/Strange Theory/Build Main Scene")]
+        public static void BuildMainScene()
+        {
+            Scene currentScene = SceneManager.GetActiveScene();
+            if (currentScene.isDirty)
+            {
+                bool build = EditorUtility.DisplayDialog(
+                    "Strange Theory",
+                    "Build a brand-new Main Scene?\n\n" +
+                    "This replaces the contents of the current (unsaved) scene with:\n" +
+                    "house + ground + Alice the NPC + first-person player.\n\n" +
+                    "Your models and scripts are not touched.",
+                    "Build Scene", "Cancel");
+                if (!build)
+                {
+                    return;
+                }
+            }
+
+            try
+            {
+                EditorUtility.DisplayProgressBar("Strange Theory", "1/7 Finding your assets...", 0.05f);
+                AssetDatabase.Refresh();
+
+                string alicePath = FindModelByFileName("Alice");
+                string housePath = FindHouseModelPath();
+                Dictionary<string, string> animationPaths = FindAnimationPaths();
+
+                if (string.IsNullOrEmpty(housePath))
+                {
+                    EditorUtility.DisplayDialog(
+                        "Strange Theory — house not found",
+                        "I could not find the house model (.glb / .gltf).\n\n" +
+                        "Expected something like:\nAssets/StrangeTheory/HouseFurniture/source/Sketchfab_....glb\n\n" +
+                        "If the file is there, Unity probably still needs the glTFast package " +
+                        "to import .glb files. It is listed in Packages/manifest.json, so just " +
+                        "reopen the project and let the Package Manager install it, then try again.",
+                        "OK");
+                    return;
+                }
+
+                if (string.IsNullOrEmpty(alicePath))
+                {
+                    EditorUtility.DisplayDialog(
+                        "Strange Theory — Alice not found",
+                        "I could not find Alice.fbx.\n\n" +
+                        "Expected something like:\nAssets/StrangeTheory/CharacterModel/source/model/Alice.fbx\n\n" +
+                        "Move the file back there (anywhere under Assets/ works) and try again.",
+                        "OK");
+                    return;
+                }
+
+                TrySetLegacyInputHandler();
+
+                EditorUtility.DisplayProgressBar("Strange Theory", "2/7 Setting Alice + animations to Humanoid rig (this import can take a minute)...", 0.15f);
+                ConfigureHumanoidRig(alicePath, false);
+                foreach (KeyValuePair<string, string> entry in animationPaths)
+                {
+                    StateSpec spec;
+                    bool loop = AnimationStates.TryGetValue(entry.Key, out spec) && spec.Loop;
+                    ConfigureHumanoidRig(entry.Value, loop);
+                }
+                AssetDatabase.Refresh();
+
+                EditorUtility.DisplayProgressBar("Strange Theory", "3/7 Building Alice's animation controller...", 0.35f);
+                string controllerPath = BuildAnimatorController(animationPaths);
+                Avatar aliceAvatar = FindAvatar(alicePath);
+                if (aliceAvatar == null)
+                {
+                    Debug.LogWarning("[Strange Theory] No valid Humanoid avatar was created for Alice. " +
+                                     "She will still appear in the scene, but the Mixamo idle may not move her. " +
+                                     "In that case select Alice.fbx > Rig tab > configure/CC Base bones once in the Inspector.");
+                }
+                TryAssignAliceDiffuseTextures(alicePath);
+
+                EditorUtility.DisplayProgressBar("Strange Theory", "4/7 Checking the house and Alice can be instantiated...", 0.45f);
+                GameObject housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
+                if (housePrefab == null)
+                {
+                    EditorUtility.DisplayDialog(
+                        "Strange Theory — house could not be imported",
+                        "Unity found the .glb file but cannot turn it into a 3D object.\n\n" +
+                        "This almost always means the glTFast package is missing.\n\n" +
+                        "Fix: Window > Package Manager > Packages: Unity Registry >\n" +
+                        "search 'glTFast' > Install. Then run this menu again.\n\n" +
+                        "(manifest.json in this project already asks for it — reopening the " +
+                        "project installs it automatically.)",
+                        "OK");
+                    return;
+                }
+
+                GameObject alicePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(alicePath);
+                if (alicePrefab == null)
+                {
+                    EditorUtility.DisplayDialog(
+                        "Strange Theory — Alice could not be imported",
+                        "Unity found Alice.fbx but cannot load it as a model.\n" +
+                        "Select Alice.fbx in the Project window and check the Console " +
+                        "(Window > General > Console) for an import error, then try again.",
+                        "OK");
+                    return;
+                }
+
+                EditorUtility.DisplayProgressBar("Strange Theory", "5/7 Creating the scene: ground, house, Alice, player...", 0.6f);
+                Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+                SetupLightingAndSky();
+                CreateGround();
+
+                GameObject house = InstantiatePrefabRoot(housePrefab, "House");
+                Bounds houseBounds;
+                PositionHouse(house, out houseBounds);
+                AddStructuralColliders(house);
+
+                Vector3 playerSpawn;
+                Vector3 playerLookTarget;
+                Vector3 npcPosition;
+                ComputeSpawnPoints(house, houseBounds, out playerSpawn, out playerLookTarget, out npcPosition);
+
+                CreateNpc(alicePrefab, npcPosition, playerSpawn, controllerPath, aliceAvatar);
+                GameObject player = CreatePlayer(playerSpawn, playerLookTarget);
+
+                EditorUtility.DisplayProgressBar("Strange Theory", "6/7 Saving Assets/Scenes/MainScene.unity...", 0.85f);
+                EnsureFolder(ScenesFolder);
+                EditorSceneManager.MarkSceneDirty(scene);
+                bool saved = EditorSceneManager.SaveScene(scene, ScenePath);
+                if (!saved)
+                {
+                    EditorUtility.DisplayDialog(
+                        "Strange Theory — save failed",
+                        "The scene was built but could not be saved to:\n" + ScenePath + "\n\n" +
+                        "Use File > Save As... to save it manually.",
+                        "OK");
+                    return;
+                }
+
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(ScenePath, true)
+                };
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+
+                Selection.activeObject = player;
+                SceneView.RepaintAll();
+
+                Debug.Log("[Strange Theory] Done! Scene saved to " + ScenePath + ". Press Play, then: WASD move, Mouse look, Shift sprint, Space jump, Esc free cursor, Click re-lock.");
+                EditorUtility.DisplayDialog(
+                    "Strange Theory — scene ready!",
+                    "Done! One click built the whole stage-1 scene:\n\n" +
+                    "• House (with wall/floor colliders)\n" +
+                    "• Ground\n" +
+                    "• Alice the NPC girl, idle animation playing\n" +
+                    "• You: first-person player\n\n" +
+                    "Press Play and use:\nWASD = walk, Mouse = look,\nShift = sprint, Space = jump,\nEsc = free cursor, Click = lock again.\n\n" +
+                    "Saved as:\n" + ScenePath,
+                    "OK");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("[Strange Theory] Build failed:\n" + exception);
+                EditorUtility.DisplayDialog(
+                    "Strange Theory — build failed",
+                    "Something went wrong while building the scene.\n\n" +
+                    "Open Window > General > Console for the full error, then try again.\n\n" + exception.Message,
+                    "OK");
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Asset finding
+        // ------------------------------------------------------------------
+
+        private static string FindModelByFileName(string fileNameWithoutExtension)
+        {
+            string[] guids = AssetDatabase.FindAssets(fileNameWithoutExtension + " t:Model");
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (string.Equals(name, fileNameWithoutExtension, StringComparison.OrdinalIgnoreCase))
+                {
+                    return path;
+                }
+            }
+
+            // Fallback: any asset with that file name (e.g. if the FBX is
+            // imported with a different main-object type).
+            guids = AssetDatabase.FindAssets(fileNameWithoutExtension);
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(Path.GetFileNameWithoutExtension(path), fileNameWithoutExtension, StringComparison.OrdinalIgnoreCase))
+                {
+                    return path;
+                }
+            }
+
+            return null;
+        }
+
+        private static string FindHouseModelPath()
+        {
+            string bestPath = null;
+            int bestScore = -1;
+
+            // The house is a .glb imported by glTFast. Depending on the Unity
+            // version it may show up as a Model *or* as a Prefab in searches,
+            // so look in both places (and finally in everything by extension).
+            HashSet<string> candidatePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] searches = { "t:Model", "t:Prefab", "Sketchfab t:Prefab", "Sketchfab t:Model" };
+            foreach (string search in searches)
+            {
+                foreach (string guid in AssetDatabase.FindAssets(search))
+                {
+                    candidatePaths.Add(AssetDatabase.GUIDToAssetPath(guid));
+                }
+            }
+
+            if (candidatePaths.Count == 0)
+            {
+                foreach (string guid in AssetDatabase.FindAssets(""))
+                {
+                    candidatePaths.Add(AssetDatabase.GUIDToAssetPath(guid));
+                }
+            }
+
+            foreach (string path in candidatePaths)
+            {
+                string lower = path.ToLowerInvariant();
+                bool isGlb = lower.EndsWith(".glb") || lower.EndsWith(".gltf");
+                if (!isGlb)
+                {
+                    continue;
+                }
+
+                int score = 0;
+                if (lower.Contains("sketchfab")) score += 100;
+                if (lower.EndsWith(".glb")) score += 50;
+                if (lower.Contains("house")) score += 20;
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestPath = path;
+                }
+            }
+
+            return bestPath;
+        }
+
+        private static Dictionary<string, string> FindAnimationPaths()
+        {
+            Dictionary<string, string> paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            string[] guids = AssetDatabase.FindAssets("t:Model");
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                // Animation-only FBXs live in GameAnimations. Alice doesn't.
+                string fileName = Path.GetFileNameWithoutExtension(path);
+                if (string.Equals(fileName, "Alice", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                // Prefer the GameAnimations folder if a name appears twice.
+                string key = NormalizeAnimationKey(fileName);
+                string existing;
+                if (!paths.TryGetValue(key, out existing) ||
+                    path.ToLowerInvariant().Contains("gameanimations"))
+                {
+                    paths[key] = path;
+                }
+            }
+
+            return paths;
+        }
+
+        private static string NormalizeAnimationKey(string fileNameWithoutExtension)
+        {
+            string name = fileNameWithoutExtension.Trim();
+
+            // "Walking (1)" -> "Walking"
+            int parenthesisIndex = name.IndexOf(" (", StringComparison.Ordinal);
+            if (parenthesisIndex > 0)
+            {
+                name = name.Substring(0, parenthesisIndex).Trim();
+            }
+
+            return name;
+        }
+
+        // ------------------------------------------------------------------
+        // Import setup: Humanoid rig + looping clips
+        // ------------------------------------------------------------------
+
+        private static void ConfigureHumanoidRig(string assetPath, bool loopClips)
+        {
+            ModelImporter importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
+            if (importer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                importer.animationType = ModelImporterAnimationType.Humanoid;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+
+                ModelImporterClipAnimation[] clips = importer.clips;
+                if (clips != null && clips.Length > 0)
+                {
+                    for (int i = 0; i < clips.Length; i++)
+                    {
+                        // Mixamo clips are often all named similarly; the file
+                        // name is the reliable hint for looping.
+                        clips[i].isLooping = loopClips;
+                    }
+                    importer.clipAnimations = clips;
+                }
+
+                importer.SaveAndReimport();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not set Humanoid import on " + assetPath + ": " + exception.Message);
+            }
+        }
+
+        private static Avatar FindAvatar(string assetPath)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+            {
+                Avatar avatar = asset as Avatar;
+                if (avatar != null)
+                {
+                    return avatar;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Alice's FBX materials may come in without their diffuse textures.
+        /// If a material has no main texture but the project contains a
+        /// "&lt;Material&gt;_Diffuse" texture (CharacterModel/textures), assign it.
+        /// Best-effort only — never fails the build.
+        /// </summary>
+        private static void TryAssignAliceDiffuseTextures(string alicePath)
+        {
+            try
+            {
+                Dictionary<string, string> diffuseByBaseName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string guid in AssetDatabase.FindAssets("t:Texture2D"))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    string baseName = Path.GetFileNameWithoutExtension(path);
+                    if (baseName.EndsWith("_Diffuse", StringComparison.OrdinalIgnoreCase) ||
+                        baseName.EndsWith("_BaseColor", StringComparison.OrdinalIgnoreCase))
+                    {
+                        diffuseByBaseName[baseName] = path;
+                    }
+                }
+
+                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(alicePath))
+                {
+                    Material material = asset as Material;
+                    if (material == null)
+                    {
+                        continue;
+                    }
+
+                    string texturePath;
+                    if (!diffuseByBaseName.TryGetValue(material.name + "_Diffuse", out texturePath) &&
+                        !diffuseByBaseName.TryGetValue(material.name + "_BaseColor", out texturePath))
+                    {
+                        continue;
+                    }
+
+                    Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+                    if (texture == null)
+                    {
+                        continue;
+                    }
+
+                    bool assigned = false;
+                    if (material.HasProperty("_MainTex") && material.GetTexture("_MainTex") == null)
+                    {
+                        material.SetTexture("_MainTex", texture);
+                        assigned = true;
+                    }
+                    if (material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") == null)
+                    {
+                        material.SetTexture("_BaseMap", texture);
+                        assigned = true;
+                    }
+
+                    if (assigned)
+                    {
+                        EditorUtility.SetDirty(material);
+                        Debug.Log("[Strange Theory] Assigned diffuse texture " + texture.name + " to material " + material.name);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Skipping Alice texture assignment: " + exception.Message);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Animator controller (Idle default + every clip found as a state)
+        // ------------------------------------------------------------------
+
+        private static string BuildAnimatorController(Dictionary<string, string> animationPaths)
+        {
+            EnsureFolder(AnimationsFolder);
+
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
+            {
+                AssetDatabase.DeleteAsset(ControllerPath);
+            }
+
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
+
+            // Start from a clean state machine.
+            try
+            {
+                ChildAnimatorState[] existingStates = stateMachine.states;
+                for (int i = 0; i < existingStates.Length; i++)
+                {
+                    stateMachine.RemoveState(existingStates[i].state);
+                }
+            }
+            catch (Exception) { /* a fresh controller normally has no states */ }
+
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+
+            AnimatorState idleState = null;
+            AnimatorState firstState = null;
+
+            foreach (KeyValuePair<string, string> entry in animationPaths)
+            {
+                StateSpec spec;
+                if (!AnimationStates.TryGetValue(entry.Key, out spec))
+                {
+                    Debug.LogWarning("[Strange Theory] Animation '" + entry.Value + "' is not in the known list — skipping it in the controller.");
+                    continue;
+                }
+
+                AnimationClip clip = FindFirstClip(entry.Value);
+                if (clip == null)
+                {
+                    Debug.LogWarning("[Strange Theory] No animation clip found inside " + entry.Value);
+                    continue;
+                }
+
+                AnimatorState state = stateMachine.AddState(spec.StateName);
+                state.motion = clip;
+                state.speed = 1f;
+
+                if (firstState == null)
+                {
+                    firstState = state;
+                }
+                if (spec.StateName == "Idle")
+                {
+                    idleState = state;
+                }
+            }
+
+            if (idleState != null)
+            {
+                stateMachine.defaultState = idleState;
+            }
+            else if (firstState != null)
+            {
+                // A scene with no Idle still gets *some* animation playing.
+                stateMachine.defaultState = firstState;
+                Debug.LogWarning("[Strange Theory] Idle.fbx was not found, so the first available animation was set as default.");
+            }
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            return ControllerPath;
+        }
+
+        private static AnimationClip FindFirstClip(string assetPath)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+            {
+                AnimationClip clip = asset as AnimationClip;
+                if (clip != null && !clip.name.StartsWith("__preview__"))
+                {
+                    return clip;
+                }
+            }
+
+            return null;
+        }
+
+        // ------------------------------------------------------------------
+        // Scene creation
+        // ------------------------------------------------------------------
+
+        private static void SetupLightingAndSky()
+        {
+            GameObject sunObject = new GameObject("Directional Light (Sun)");
+            sunObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            Light sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.1f;
+            sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.shadows = LightShadows.Soft;
+
+            try
+            {
+                Material skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+                if (skybox != null)
+                {
+                    RenderSettings.skybox = skybox;
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+                }
+                RenderSettings.sun = sun;
+            }
+            catch (Exception) { /* lighting defaults are fine too */ }
+
+            RenderSettings.fog = false;
+        }
+
+        private static void CreateGround()
+        {
+            EnsureFolder(MaterialsFolder);
+
+            Material groundMaterial = AssetDatabase.LoadAssetAtPath<Material>(GroundMaterialPath);
+            if (groundMaterial == null)
+            {
+                Shader shader = Shader.Find("Standard");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Diffuse");
+                }
+
+                groundMaterial = new Material(shader);
+                groundMaterial.name = "GroundMat";
+                groundMaterial.color = new Color(0.36f, 0.42f, 0.30f);
+                AssetDatabase.CreateAsset(groundMaterial, GroundMaterialPath);
+            }
+
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            // 2 cm below the house floor (y = 0) to avoid z-fighting with
+            // the house model's own ground/street meshes.
+            ground.transform.position = new Vector3(0f, -0.02f, 0f);
+            ground.transform.localScale = new Vector3(14f, 1f, 14f); // 140 m x 140 m
+            ground.GetComponent<Renderer>().sharedMaterial = groundMaterial;
+            ground.isStatic = true;
+        }
+
+        private static GameObject InstantiatePrefabRoot(GameObject prefab, string rootName)
+        {
+            GameObject instance = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+            if (instance == null)
+            {
+                instance = UnityEngine.Object.Instantiate(prefab);
+            }
+
+            instance.name = rootName;
+            instance.transform.SetParent(null);
+            Undo.RegisterCreatedObjectUndo(instance, "Build Strange Theory Scene");
+            return instance;
+        }
+
+        private static void PositionHouse(GameObject house, out Bounds finalBounds)
+        {
+            Bounds bounds;
+            if (!TryGetRendererBounds(house, out bounds))
+            {
+                finalBounds = new Bounds(Vector3.zero, new Vector3(20f, 5f, 20f));
+                Debug.LogWarning("[Strange Theory] The house model has no renderers — leaving it at the origin.");
+                return;
+            }
+
+            // Safety net: if the importer brings the house in at the wrong
+            // scale (e.g. centimetres), normalise it to about 50 m wide.
+            float maxHorizontal = Mathf.Max(bounds.size.x, bounds.size.z);
+            if (maxHorizontal > 120f || (maxHorizontal > 0.1f && maxHorizontal < 8f))
+            {
+                float scale = 50f / Mathf.Max(0.001f, maxHorizontal);
+                house.transform.localScale = house.transform.localScale * scale;
+                Debug.LogWarning("[Strange Theory] House looked wrongly scaled (" + maxHorizontal.ToString("0.0") + " m wide) — scaled by " + scale.ToString("0.00") + ".");
+                TryGetRendererBounds(house, out bounds);
+            }
+
+            float groundY = EstimateGroundY(house, bounds);
+
+            // Centre the whole diorama on the world origin and put its
+            // walking floor exactly on y = 0.
+            house.transform.position += new Vector3(-bounds.center.x, -groundY, -bounds.center.z);
+
+            TryGetRendererBounds(house, out finalBounds);
+            Debug.Log("[Strange Theory] House placed. Size: " + finalBounds.size.ToString("0.0") +
+                      ", centre: " + finalBounds.center.ToString("0.0"));
+        }
+
+        private static float EstimateGroundY(GameObject house, Bounds houseBounds)
+        {
+            List<float> candidates = new List<float>();
+
+            foreach (Renderer renderer in house.GetComponentsInChildren<Renderer>(true))
+            {
+                string lowerName = renderer.gameObject.name.ToLowerInvariant();
+                bool isFloorBoard = lowerName.Contains("floorboard") || lowerName.Contains("sill");
+                bool isThinFloor = lowerName.Contains("floor") && renderer.bounds.size.y < 0.35f;
+
+                if (isFloorBoard || isThinFloor)
+                {
+                    candidates.Add(renderer.bounds.min.y);
+                }
+            }
+
+            if (candidates.Count > 0)
+            {
+                candidates.Sort();
+                return candidates[candidates.Count / 2]; // median = real floor level
+            }
+
+            // Fall back to the authored origin (the model's y=0 floor),
+            // unless the whole model is floating/sunk by a sane amount.
+            if (houseBounds.min.y >= -0.5f && houseBounds.min.y <= 0.5f)
+            {
+                return houseBounds.min.y;
+            }
+
+            return 0f;
+        }
+
+        private static void AddStructuralColliders(GameObject house)
+        {
+            int added = 0;
+
+            foreach (Renderer renderer in house.GetComponentsInChildren<Renderer>(true))
+            {
+                string name = renderer.gameObject.name;
+                bool structural =
+                    name.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("Floorboard", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("Fence", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (!structural)
+                {
+                    continue;
+                }
+
+                MeshFilter meshFilter = renderer.GetComponent<MeshFilter>();
+                if (meshFilter == null || meshFilter.sharedMesh == null)
+                {
+                    continue;
+                }
+
+                if (renderer.GetComponent<Collider>() != null)
+                {
+                    continue;
+                }
+
+                MeshCollider collider = renderer.gameObject.AddComponent<MeshCollider>();
+                collider.sharedMesh = meshFilter.sharedMesh;
+                collider.convex = false;
+                added++;
+            }
+
+            Debug.Log("[Strange Theory] Added colliders to " + added + " house wall/floor pieces (so you cannot walk through walls).");
+        }
+
+        private static void ComputeSpawnPoints(GameObject house, Bounds houseBounds,
+            out Vector3 playerSpawn, out Vector3 playerLookTarget, out Vector3 npcPosition)
+        {
+            // Default: just outside the south-east corner of the whole
+            // diorama, looking back at its centre.
+            playerSpawn = new Vector3(
+                houseBounds.center.x + houseBounds.size.x * 0.5f + 5f,
+                0f,
+                houseBounds.center.z + houseBounds.size.z * 0.5f + 5f);
+            playerLookTarget = houseBounds.center;
+            npcPosition = playerSpawn + new Vector3(-4f, 0f, -4f);
+
+            // Preferred: stand in front of the main entry, with Alice
+            // between you and the door. Works whatever way the .glb
+            // was rotated on import because everything is measured in
+            // world space after instantiation.
+            Transform entry = null;
+            Vector3 buildingCentreSum = Vector3.zero;
+            int buildingCentreCount = 0;
+
+            foreach (Transform child in house.GetComponentsInChildren<Transform>(true))
+            {
+                if (entry == null && child.name.IndexOf("Main_Entry", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    entry = child;
+                }
+
+                if (child.name.StartsWith("Main_", StringComparison.OrdinalIgnoreCase))
+                {
+                    buildingCentreSum += child.position;
+                    buildingCentreCount++;
+                }
+            }
+
+            if (entry != null)
+            {
+                Vector3 entryPosition = entry.position;
+                Vector3 buildingCentre = buildingCentreCount > 0
+                    ? buildingCentreSum / buildingCentreCount
+                    : houseBounds.center;
+
+                Vector3 outward = entryPosition - buildingCentre;
+                outward.y = 0f;
+                if (outward.sqrMagnitude < 0.01f)
+                {
+                    outward = Vector3.forward;
+                }
+                outward.Normalize();
+
+                playerSpawn = entryPosition + outward * 4f;
+                playerSpawn.y = 0f;
+
+                Vector3 side = new Vector3(-outward.z, 0f, outward.x);
+                npcPosition = entryPosition + outward * 1.8f + side * 0.7f;
+                npcPosition.y = 0f;
+
+                // Face Alice first — the house is right behind her.
+                playerLookTarget = npcPosition;
+            }
+        }
+
+        private static GameObject CreateNpc(GameObject alicePrefab, Vector3 npcPosition,
+            Vector3 playerSpawn, string controllerPath, Avatar aliceAvatar)
+        {
+            GameObject npc = InstantiatePrefabRoot(alicePrefab, "NPC_Girl_Alice");
+            npc.transform.position = new Vector3(npcPosition.x, 0f, npcPosition.z);
+
+            // Normalise height if the FBX imported in centimetres etc.
+            Bounds bounds;
+            if (TryGetRendererBounds(npc, out bounds))
+            {
+                float height = bounds.size.y;
+                if ((height > 2.3f && height < 1000f) || (height > 0.01f && height < 1.1f))
+                {
+                    float scale = 1.65f / height;
+                    npc.transform.localScale = npc.transform.localScale * scale;
+                    Debug.LogWarning("[Strange Theory] Alice looked " + height.ToString("0.00") + " m tall — scaled to ~1.65 m (factor " + scale.ToString("0.000") + ").");
+                    TryGetRendererBounds(npc, out bounds);
+                }
+
+                // Put her feet exactly on the ground plane (y = 0),
+                // whatever the FBX origin is.
+                npc.transform.position.y += -bounds.min.y;
+            }
+
+            // Face the player spawn point.
+            Vector3 faceTarget = new Vector3(playerSpawn.x, npc.transform.position.y, playerSpawn.z);
+            if ((faceTarget - npc.transform.position).sqrMagnitude > 0.001f)
+            {
+                npc.transform.LookAt(faceTarget);
+            }
+
+            Animator animator = npc.GetComponentInChildren<Animator>(true);
+            if (animator == null)
+            {
+                animator = npc.AddComponent<Animator>();
+            }
+
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            if (controller != null)
+            {
+                animator.runtimeAnimatorController = controller;
+            }
+            if (aliceAvatar != null && animator.avatar == null)
+            {
+                animator.avatar = aliceAvatar;
+            }
+            animator.applyRootMotion = false;
+
+            // So the player can bump into her now and raycast her later.
+            if (npc.GetComponent<CapsuleCollider>() == null)
+            {
+                CapsuleCollider capsule = npc.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.35f;
+                capsule.height = 1.7f;
+                capsule.center = new Vector3(0f, 0.85f, 0f);
+            }
+
+            NpcGirl girl = npc.GetComponent<NpcGirl>();
+            if (girl == null)
+            {
+                girl = npc.AddComponent<NpcGirl>();
+            }
+            girl.npcName = "Alice";
+            girl.animator = animator;
+            girl.interactionRange = 3f;
+            girl.idleStateName = "Idle";
+
+            return npc;
+        }
+
+        private static GameObject CreatePlayer(Vector3 playerSpawn, Vector3 playerLookTarget)
+        {
+            GameObject player = new GameObject("Player");
+            player.transform.position = new Vector3(playerSpawn.x, 0.05f, playerSpawn.z);
+
+            Vector3 lookFlat = new Vector3(playerLookTarget.x, player.transform.position.y, playerLookTarget.z);
+            if ((lookFlat - player.transform.position).sqrMagnitude > 0.001f)
+            {
+                player.transform.LookAt(lookFlat);
+            }
+
+            CharacterController controller = player.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = 0.3f;
+            controller.center = new Vector3(0f, 0.9f, 0f);
+            controller.stepOffset = 0.35f;
+            controller.slopeLimit = 50f;
+            controller.skinWidth = 0.05f;
+
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.transform.SetParent(player.transform, false);
+            cameraObject.transform.localPosition = new Vector3(0f, 1.62f, 0f);
+            cameraObject.transform.localRotation = Quaternion.identity;
+            cameraObject.tag = "MainCamera";
+
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 70f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 600f;
+            camera.clearFlags = CameraClearFlags.Skybox;
+            cameraObject.AddComponent<AudioListener>();
+
+            FirstPersonController firstPerson = player.AddComponent<FirstPersonController>();
+            firstPerson.cameraHolder = cameraObject.transform;
+            firstPerson.walkSpeed = 4f;
+            firstPerson.sprintSpeed = 7f;
+            firstPerson.mouseSensitivity = 2f;
+
+            return player;
+        }
+
+        // ------------------------------------------------------------------
+        // Helpers
+        // ------------------------------------------------------------------
+
+        private static bool TryGetRendererBounds(GameObject root, out Bounds bounds)
+        {
+            bool initialized = false;
+            bounds = new Bounds(Vector3.zero, Vector3.zero);
+
+            foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                if (!initialized)
+                {
+                    bounds = renderer.bounds;
+                    initialized = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            return initialized;
+        }
+
+        private static void EnsureFolder(string assetPath)
+        {
+            if (AssetDatabase.IsValidFolder(assetPath))
+            {
+                return;
+            }
+
+            int separatorIndex = assetPath.LastIndexOf('/');
+            if (separatorIndex <= 0)
+            {
+                return;
+            }
+
+            string parent = assetPath.Substring(0, separatorIndex);
+            string folderName = assetPath.Substring(separatorIndex + 1);
+
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folderName);
+        }
+
+        /// <summary>
+        /// Our controller uses legacy UnityEngine.Input. Reflection is used
+        /// for this one optional setting so the builder still compiles/runs
+        /// on every Unity version, even if the API moves.
+        /// </summary>
+        private static void TrySetLegacyInputHandler()
+        {
+            try
+            {
+                System.Reflection.PropertyInfo property = typeof(PlayerSettings).GetProperty("activeInputHandler");
+                if (property == null)
+                {
+                    return;
+                }
+
+                object legacyValue = Enum.Parse(property.PropertyType, "Legacy");
+                object currentValue = property.GetValue(null, null);
+                if (!legacyValue.Equals(currentValue))
+                {
+                    property.SetValue(null, legacyValue, null);
+                    Debug.LogWarning("[Strange Theory] Input handler was changed to Legacy (needed for WASD/mouse). " +
+                                     "Unity may ask to restart the Editor once — if it does, let it restart, reopen the project, and press the Tools menu button again.");
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not check the input handler setting: " + exception.Message +
+                                 " If WASD/mouse don't work, set Edit > Project Settings > Player > Active Input Handling to 'Input Manager (Old)'.");
+            }
+        }
+    }
+}

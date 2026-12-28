@@ -1,1 +1,112 @@
 # Strange-Theory
+
+A first-person Unity game (stage 1: walk around the house and meet Alice the NPC girl).
+
+## ▶ How to get the scene in 3 clicks
+
+You do **not** need to build anything by hand. The whole scene is created by one editor button.
+
+1. **Open the project in Unity Hub**
+   - Unity Hub → **Add project** (or **Open**) → select this repo folder (`Strange-Theory`) → open it.
+   - This repo *is* a Unity project now (it has `Packages/` + `ProjectSettings/` + `Assets/`).
+   - The project is tagged for Unity **2022.3.62f1 LTS**. If that exact editor is not installed,
+     Unity Hub will offer to install it — let it. (Opening it with a newer Unity 6 editor also
+     works: accept the upgrade prompt.)
+   - First opening takes a while: Unity imports your ~270 MB of models and installs the
+     **glTFast** package (needed to import the house `.glb`). Wait until the import bar finishes.
+
+2. **Press the button**
+   - Top menu → **Tools > Strange Theory > Build Main Scene**
+   - That's the only click you need. It finds your assets, sets Alice + the animations to
+     Humanoid, builds her animation controller, and creates the complete scene.
+
+3. **Press Play**
+   - The scene is saved automatically to `Assets/Scenes/MainScene.unity` and is already
+     first in **File > Build Settings**.
+
+Running the button again anytime simply rebuilds the scene fresh (safe — it only replaces
+the generated scene, your models/scripts are untouched).
+
+## 🎮 Controls
+
+| Input | Action |
+|---|---|
+| `W A S D` (or arrow keys) | Walk |
+| Mouse | Look around (click the Game view once to lock the cursor) |
+| `Shift` | Sprint |
+| `Space` | Jump |
+| `Esc` | Free the mouse cursor (click again to re-lock) |
+
+## 🏠 What's in the built scene (stage 1)
+
+- **House** — your Sketchfab GLB, centred on the origin, sitting on the ground,
+  with colliders on walls/floors so you can't walk through walls.
+- **Ground** — a big 140 m × 140 m plane under everything.
+- **NPC_Girl_Alice** — Alice standing by the main entry, facing you, **Idle animation playing**.
+- **Player** — first-person controller + Main Camera. You spawn in front of the main
+  entry, looking straight at Alice with the house behind her.
+- **Sun** — Directional Light + skybox.
+
+Alice's component (`Assets/StrangeTheory/Scripts/NpcGirl.cs`) is the hook for later:
+interaction (press E, dialogue) will be added there. Her animation controller already
+contains states for all your clips (Idle, Walking, Sitting, SittingTalking, Laughing,
+Praying, DrunkWalk, WalkStart/WalkStop, …) even though only Idle plays for now.
+
+## 📁 Project layout
+
+```
+Assets/
+  StrangeTheory/
+    CharacterModel/      <- was "Character Model" (Alice.fbx + textures)
+      source/model/Alice.fbx
+      textures/
+    HouseFurniture/      <- was "House (furniture)" (the house .glb + textures)
+      source/Sketchfab_2026_11_13_15_18_41.glb
+      textures/
+    GameAnimations/      <- was "Game Animations" (Mixamo clips)
+      Idle.fbx, Walking (1).fbx, Sitting.fbx, ...
+    Scripts/
+      FirstPersonController.cs   (WASD + mouse look player)
+      NpcGirl.cs                 (Alice placeholder, Interact() stub for later)
+    Editor/
+      StrangeTheorySceneBuilder.cs   (Tools > Strange Theory > Build Main Scene)
+Packages/manifest.json        (includes glTFast so the .glb house imports)
+ProjectSettings/ProjectVersion.txt   (2022.3.62f1)
+```
+
+> **Why were the folders moved?** Unity only imports files that live under `Assets/`.
+> The old root-level folders were invisible to Unity, so they were moved there
+> (via `git mv`, so history is preserved) and renamed without spaces.
+> The builder searches by file name, so you can rename/move them anywhere under
+> `Assets/` later and the button will still find them.
+
+## 🔧 Troubleshooting
+
+- **No "Tools > Strange Theory" menu?** The Editor script didn't compile or isn't imported
+  yet. Wait for the first import to finish, then check the Console (Window > General > Console)
+  for red errors. The three scripts are in `Assets/StrangeTheory/Scripts` and `.../Editor`.
+- **House is missing / pink / can't be imported:** the .glb needs the **glTFast** package
+  (`com.unity.cloud.gltfast`). It's in `Packages/manifest.json`, so reopening the project
+  installs it. Manual fix: Window > Package Manager > Unity Registry > search "glTFast" > Install.
+- **Alice stands in T-pose and doesn't idle:** her rig (Character Creator `CC_Base_*` bones)
+  must avatar-map as Humanoid. The builder sets Rig = Humanoid automatically; if Unity still
+  can't build her avatar, a yellow warning appears in the Console. Fix once by hand:
+  select `Alice.fbx` → Inspector **Rig** tab → Animation Type **Humanoid** → **Configure…**
+  → check the green bones → **Apply**. The Mixamo clips are Humanoid too, so they retarget.
+- **WASD/mouse do nothing in Play mode:** cursor not locked (click the Game view), or the
+  project input handler. This project ships with legacy "Input Manager (Old)" input; if you
+  changed it, set Edit > Project Settings > Player > Active Input Handling → **Input Manager (Old)**
+  and restart the Editor once.
+- **First import is slow:** normal — Alice (40 MB) + house (69 MB, 2245 parts) + 13 animations.
+  Re-running the button afterwards is fast.
+- **You walked through furniture:** only walls/floors/fences got colliders in stage 1 (furniture
+  pieces are walk-through for now — collisions for furniture come in a later stage).
+- **Different Unity version?** Scripts target plain, long-stable Unity APIs (legacy Input,
+  CharacterController, ModelImporter, AnimatorController) and are written to work on both
+  2022.3 LTS and Unity 6. If Hub asks to upgrade the project, accept it.
+
+## ➡ Next steps (later stages, not in this build)
+
+1. Interaction: look at Alice + press E → dialogue UI (hook is `NpcGirl.Interact()`).
+2. Alice behaviours: walking, sitting/talking, laughing states are already in her controller.
+3. Interior lighting, furniture colliders, UI/HUD, menus.
