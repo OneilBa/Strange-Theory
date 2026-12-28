@@ -156,12 +156,16 @@ public class SceneBuilder : Editor
     }
 
     // Wire the girl's real textures onto her materials.
-    // The source .mtl defines materials but never references the textures,
-    // so she imports flat grey. We fix that here by mapping each material
-    // name to its diffuse (color) texture and clearing the grey tint.
     //
-    // It also logs every material name it finds and which folder the
-    // textures live in, so console output makes any mismatch obvious.
+    // The .obj + .mtl import in Unity 2022 often gives the mesh materials that
+    // use a shader Unity can no longer resolve (the old "Diffuse" legacy shader),
+    // which renders as *flat magenta* ("pink"). Patching mainTexture on those
+    // broken materials does nothing, so instead we REBUILD every material from
+    // scratch as a known-good Standard material. That alone removes the magenta,
+    // and then we paint the diffuse (and normal) maps where we have them.
+    //
+    // Anything the importer gave us that we don't have a texture for still gets
+    // a valid Standard material (so it shows its base colour instead of pink).
     static void ApplyNpcTextures(GameObject npc)
     {
         // Possible texture folders (Unity sometimes imports as "texture" or "textures").
@@ -174,7 +178,14 @@ public class SceneBuilder : Editor
         if (texFolder == null)
         {
             Debug.LogWarning("[SceneBuilder] No NPC texture folder found (looked in 'texture/' and 'textures/').");
-            texFolder = candidateFolders[0]; // fall back so the warnings below still name files
+            texFolder = candidateFolders[0];
+        }
+        else
+        {
+            Debug.Log("[SceneBuilder] NPC textures folder: " + texFolder);
+            // Re-import the textures in case any failed to import earlier (a broken
+            // import can also look magenta). ForceUpdate guarantees a clean import.
+            AssetDatabase.ImportAsset(texFolder.TrimEnd('/'), ImportAssetOptions.ForceUpdate);
         }
 
         // material name (from the .mtl) -> diffuse texture file
@@ -186,39 +197,61 @@ public class SceneBuilder : Editor
             { "eyes_outer", "eyes_diff_02.jpg" },
         };
 
-        // Report every material the importer actually gave us (helps verify the keys above).
-        var allNames = new List<string>();
-        foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
-            foreach (Material m in r.sharedMaterials)
-                if (m != null) allNames.Add(m.name);
-        Debug.Log("[SceneBuilder] NPC materials found: " + string.Join(", ", allNames.Distinct()));
+        Shader standard = Shader.Find("Standard");
+        if (standard == null)
+        {
+            Debug.LogError("[SceneBuilder] Standard shader not found! Cannot texture the NPC.");
+            return;
+        }
 
-        int applied = 0;
+        var found = new List<string>();
+        int textured = 0;
+
         foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
         {
-            foreach (Material m in r.sharedMaterials)
+            Material[] newMats = new Material[r.sharedMaterials.Length];
+            for (int i = 0; i < r.sharedMaterials.Length; i++)
             {
-                if (m == null) continue;
-                if (map.TryGetValue(m.name, out string file))
+                Material src = r.sharedMaterials[i];
+                string srcName = src != null ? src.name : ("slot" + i);
+                string srcShader = src != null ? src.shader.name : "null";
+                found.Add(srcName + " [" + srcShader + "]");
+
+                // Fresh, guaranteed-valid Standard material -> kills any magenta.
+                Material mat = new Material(standard);
+                mat.name = srcName + " (StrangeTheory)";
+                if (src != null) mat.color = src.color; // carry over the .mtl base colour
+
+                if (map.TryGetValue(srcName, out string diffFile))
                 {
-                    Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + file);
+                    Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + diffFile);
                     if (tex != null)
                     {
-                        m.mainTexture = tex;
-                        m.color = Color.white; // remove the 0.588 grey tint from the .mtl
-                        EditorUtility.SetDirty(m);
-                        Debug.Log("[SceneBuilder] Textured '" + m.name + "' with " + texFolder + file);
-                        applied++;
+                        mat.SetTexture("_MainTex", tex);
+                        mat.color = Color.white; // clear the grey .mtl tint now that there's a map
+                        // Matching normal map, if present.
+                        string normFile = diffFile.Replace("_diff_", "_norm_");
+                        Texture2D nrm = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + normFile);
+                        if (nrm != null)
+                        {
+                            mat.SetTexture("_BumpMap", nrm);
+                            mat.EnableKeyword("_NORMALMAP");
+                        }
+                        Debug.Log("[SceneBuilder] Textured '" + srcName + "' <- " + texFolder + diffFile);
+                        textured++;
                     }
                     else
                     {
-                        Debug.LogWarning("[SceneBuilder] NPC texture not found: " + texFolder + file);
+                        Debug.LogWarning("[SceneBuilder] diffuse not found: " + texFolder + diffFile);
                     }
                 }
+                newMats[i] = mat;
             }
+            r.materials = newMats; // assign the rebuilt instances
         }
-        Debug.Log("[SceneBuilder] NPC texture pass complete: " + applied + " material(s) textured from " + texFolder);
-        AssetDatabase.SaveAssets();
+
+        Debug.Log("[SceneBuilder] NPC materials found: " + string.Join(", ", found.Distinct()));
+        Debug.Log("[SceneBuilder] NPC texture pass complete: " + textured + " material(s) textured.");
     }
 }
 #endif
