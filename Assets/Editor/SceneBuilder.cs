@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 
 /// <summary>
 /// One-click level builder for "Strange Theory".
@@ -106,6 +107,9 @@ public class SceneBuilder : Editor
             // Re-measure after scaling, then drop her feet onto the floor (y = 0).
             b = MeasureBounds(npc);
             npc.transform.position = new Vector3(0f, -b.min.y, -3f);
+
+            // Paint her: assign the real diffuse textures to the model materials.
+            ApplyNpcTextures(npc);
         }
 
         // --- 6. First-person Player ---
@@ -149,6 +153,47 @@ public class SceneBuilder : Editor
             else b.Encapsulate(r.bounds);
         }
         return b;
+    }
+
+    // Wire the girl's real textures onto her materials.
+    // The source .mtl defines materials but never references the textures,
+    // so she imports flat grey. We fix that here by mapping each material
+    // name to its diffuse (color) texture and clearing the grey tint.
+    static void ApplyNpcTextures(GameObject npc)
+    {
+        string texFolder = "Assets/Models/Character Model/source/texture/";
+
+        // material name (from the .mtl) -> diffuse texture file
+        var map = new Dictionary<string, string>
+        {
+            { "body",       "body_diff_01.jpg" },
+            { "cloth",      "cloth_diff_01.jpg" },
+            { "eyes_inner", "eyes_diff_02.jpg" },
+            { "eyes_outer", "eyes_diff_02.jpg" },
+        };
+
+        foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
+        {
+            foreach (Material m in r.sharedMaterials)
+            {
+                if (m == null) continue;
+                if (map.TryGetValue(m.name, out string file))
+                {
+                    Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + file);
+                    if (tex != null)
+                    {
+                        m.mainTexture = tex;
+                        m.color = Color.white; // remove the 0.588 grey tint from the .mtl
+                        EditorUtility.SetDirty(m);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[SceneBuilder] NPC texture not found: " + texFolder + file);
+                    }
+                }
+            }
+        }
+        AssetDatabase.SaveAssets();
     }
 }
 #endif
