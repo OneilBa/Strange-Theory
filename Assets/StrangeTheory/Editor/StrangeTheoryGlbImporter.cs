@@ -278,13 +278,13 @@ namespace StrangeTheory.EditorTools
 
                 // Transform has no settable localMatrix property in 2022.1,
                 // so decompose the matrix into position/rotation/scale.
-                Vector3 position;
-                Quaternion rotation;
-                Vector3 scale;
-                DecomposeMatrix(unityMatrix, out position, out rotation, out scale);
-                nodeTransform.localPosition = position;
-                nodeTransform.localRotation = rotation;
-                nodeTransform.localScale = scale;
+                Vector3 nodePosition;
+                Quaternion nodeRotation;
+                Vector3 nodeScale;
+                DecomposeMatrix(unityMatrix, out nodePosition, out nodeRotation, out nodeScale);
+                nodeTransform.localPosition = nodePosition;
+                nodeTransform.localRotation = nodeRotation;
+                nodeTransform.localScale = nodeScale;
                 return;
             }
 
