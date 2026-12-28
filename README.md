@@ -116,6 +116,10 @@ ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
   (`[Strange Theory] Texture audit — House: X/Y ... Alice: A/B ...`). Materials without a base
   texture are also listed by name in a warning right after it. Note that a few materials are
   legitimately plain colours (glass, plain plaster) and will always count as untextured.
+  The builder also force-reimports the house .glb once automatically if it finds 0 textured
+  materials (stale import from the Safe-Mode days), and sets Alice's `*_Normal` textures to
+  NormalMap import type itself — if a "NormalMap settings" dialog ever appears anyway, leave it
+  on **Ignore** (the builder already handles it) or press Fix now, both are safe.
 - **Different Unity version?** Scripts target plain, long-stable Unity APIs (legacy Input,
   CharacterController, ModelImporter, AnimatorController) and are written to work on
   2022.1 LTS and newer (2022.3 LTS / Unity 6). If Hub asks you to pick/install an editor

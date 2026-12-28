@@ -145,6 +145,7 @@ namespace StrangeTheory.EditorTools
                 // files over BEFORE configuring/reimporting her, so her skin,
                 // clothes and hair actually get their textures.
                 CopyAliceTexturesToModelFolder(alicePath);
+                ConfigureAliceTextureImporters(alicePath);
 
                 EditorUtility.DisplayProgressBar("Strange Theory", "2/7 Setting Alice + animations to Humanoid rig (this import can take a minute)...", 0.15f);
                 ConfigureHumanoidRig(alicePath, false);
@@ -193,6 +194,30 @@ namespace StrangeTheory.EditorTools
                         "(Window > General > Console) for an import error, then try again.",
                         "OK");
                     return;
+                }
+
+                // If the house still has no textured materials, it was
+                // probably first imported while the importer script had
+                // compile errors (Safe Mode days) and that result got cached.
+                // Force one clean reimport so the fixed importer runs on it.
+                if (housePrefab != null)
+                {
+                    int houseTotalMaterials;
+                    int houseTexturedMaterials;
+                    List<string> houseMissingAtImport = new List<string>();
+                    CountMaterialTextures(housePrefab, out houseTotalMaterials, out houseTexturedMaterials, houseMissingAtImport);
+                    Debug.Log("[Strange Theory] House prefab check: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture.");
+                    if (houseTotalMaterials > 0 && houseTexturedMaterials == 0)
+                    {
+                        Debug.LogWarning("[Strange Theory] The imported house has NO textured materials — forcing a clean reimport of " + housePath + " (this can take a few minutes)...");
+                        AssetDatabase.ImportAsset(housePath, ImportAssetOptions.ForceUpdate);
+                        housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
+                        if (housePrefab != null)
+                        {
+                            CountMaterialTextures(housePrefab, out houseTotalMaterials, out houseTexturedMaterials, houseMissingAtImport);
+                            Debug.Log("[Strange Theory] House prefab check after reimport: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture.");
+                        }
+                    }
                 }
 
                 EditorUtility.DisplayProgressBar("Strange Theory", "5/7 Creating the scene: ground, house, Alice, player...", 0.6f);
@@ -483,6 +508,11 @@ namespace StrangeTheory.EditorTools
 
                 importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
 
+                // Make sure the importer actually imports materials+textures
+                // (the enum member names differ between Unity versions, so
+                // set it by reflection and log what it was).
+                TrySetMaterialImportMode(importer, assetPath);
+
                 // ModelImporter has no "clips" property: edited clip settings
                 // live in clipAnimations, and the FBX takes are exposed as
                 // defaultClipAnimations. Use the edited list if present,
@@ -511,6 +541,47 @@ namespace StrangeTheory.EditorTools
             catch (Exception exception)
             {
                 Debug.LogWarning("[Strange Theory] Could not set Humanoid import on " + assetPath + ": " + exception.Message);
+            }
+        }
+
+        private static void TrySetMaterialImportMode(ModelImporter importer, string assetPath)
+        {
+            try
+            {
+                System.Reflection.PropertyInfo property = typeof(ModelImporter).GetProperty("materialImportMode");
+                if (property == null)
+                {
+                    return;
+                }
+
+                object currentValue = property.GetValue(importer, null);
+                string[] candidateNames = { "ImportStandardMaterials", "ImportStandard", "ImportBuiltInMaterials", "ImportBuiltIn" };
+                foreach (string candidateName in candidateNames)
+                {
+                    if (!System.Enum.IsDefined(property.PropertyType, candidateName))
+                    {
+                        continue;
+                    }
+
+                    object desiredValue = System.Enum.Parse(property.PropertyType, candidateName);
+                    if (desiredValue.Equals(currentValue))
+                    {
+                        Debug.Log("[Strange Theory] " + assetPath + " material import mode is already '" + candidateName + "'.");
+                    }
+                    else
+                    {
+                        property.SetValue(importer, desiredValue, null);
+                        Debug.Log("[Strange Theory] " + assetPath + " material import mode: '" + currentValue + "' -> '" + candidateName + "'.");
+                    }
+                    return;
+                }
+
+                Debug.LogWarning("[Strange Theory] " + assetPath + ": no known material import mode found (current: '" + currentValue + "'). " +
+                                 "If textures are missing, select the model and set Materials > Material Import Mode in the Inspector.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not set material import mode on " + assetPath + ": " + exception.Message);
             }
         }
 
@@ -588,6 +659,90 @@ namespace StrangeTheory.EditorTools
             catch (Exception exception)
             {
                 Debug.LogWarning("[Strange Theory] Could not copy Alice textures next to her model: " + exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Sets Unity texture import types for the files next to Alice.fbx:
+        /// *_Normal files become NormalMap (otherwise Unity pops up the
+        /// "NormalMap settings" dialog and samples them wrong), diffuse files
+        /// become Default + sRGB. Runs before Alice herself is reimported.
+        /// </summary>
+        private static void ConfigureAliceTextureImporters(string alicePath)
+        {
+            try
+            {
+                string modelDir = Path.GetDirectoryName(alicePath).Replace('\\', '/');
+                string targetDir = modelDir + "/textures";
+                string targetAbs = ToAbsoluteAssetPath(targetDir);
+                if (!Directory.Exists(targetAbs))
+                {
+                    return;
+                }
+
+                int normalMapsSet = 0;
+                int diffuseChecked = 0;
+
+                foreach (string filePath in Directory.GetFiles(targetAbs))
+                {
+                    string extension = Path.GetExtension(filePath);
+                    bool isTexture =
+                        extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".tga", StringComparison.OrdinalIgnoreCase);
+                    if (!isTexture)
+                    {
+                        continue;
+                    }
+
+                    string assetPath = targetDir + "/" + Path.GetFileName(filePath);
+                    TextureImporter textureImporter = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                    if (textureImporter == null)
+                    {
+                        continue;
+                    }
+
+                    string baseName = Path.GetFileNameWithoutExtension(filePath);
+                    bool changed = false;
+
+                    if (baseName.EndsWith("_Normal", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (textureImporter.textureType != TextureImporterType.NormalMap)
+                        {
+                            textureImporter.textureType = TextureImporterType.NormalMap;
+                            changed = true;
+                            normalMapsSet++;
+                        }
+                    }
+                    else if (baseName.EndsWith("_Diffuse", StringComparison.OrdinalIgnoreCase) ||
+                             baseName.EndsWith("_BaseColor", StringComparison.OrdinalIgnoreCase))
+                    {
+                        diffuseChecked++;
+                        if (textureImporter.textureType != TextureImporterType.Default)
+                        {
+                            textureImporter.textureType = TextureImporterType.Default;
+                            changed = true;
+                        }
+                        if (!textureImporter.sRGB)
+                        {
+                            textureImporter.sRGB = true;
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        textureImporter.SaveAndReimport();
+                    }
+                }
+
+                Debug.Log("[Strange Theory] Alice texture import settings fixed in " + targetDir +
+                          " (normal maps set: " + normalMapsSet + ", diffuse files checked: " + diffuseChecked + ").");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not fix Alice texture import settings: " + exception.Message);
             }
         }
 

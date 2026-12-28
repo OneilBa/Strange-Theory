@@ -60,6 +60,8 @@ namespace StrangeTheory.EditorTools
 
         private bool _warnedExternalImages;
         private bool _warnedTangentFailure;
+        private int _texturesLoaded;
+        private int _texturesFailed;
 
         public override void OnImportAsset(AssetImportContext ctx)
         {
@@ -98,7 +100,8 @@ namespace StrangeTheory.EditorTools
 
             ctx.SetMainObject(rootObject);
             Debug.Log("[Strange Theory GLB] Imported '" + assetPath + "': " + _createdMeshes.Count + " meshes, " +
-                      _createdMaterials.Count + " materials, " + _createdGameObjects.Count + " nodes.");
+                      _createdMaterials.Count + " materials, " + _createdGameObjects.Count + " nodes, " +
+                      _texturesLoaded + " textures loaded, " + _texturesFailed + " failed.");
         }
 
         // ------------------------------------------------------------------
@@ -644,6 +647,34 @@ namespace StrangeTheory.EditorTools
             return imageIndex >= 0 ? GetImageTexture(imageIndex) : null;
         }
 
+        // Explicitly copy the decoded pixels into a fresh texture and Apply().
+        // Textures created during a ScriptedImporter run are only guaranteed
+        // to serialize their pixel data if the pixels have been committed
+        // this way; a bare LoadImage texture can end up empty/black in the
+        // saved asset on some Unity versions.
+        private Texture2D CommitTexturePixels(Texture2D source)
+        {
+            try
+            {
+                Color[] pixels = source.GetPixels();
+                Texture2D committed = new Texture2D(source.width, source.height, TextureFormat.RGBA32, true);
+                committed.name = source.name;
+                committed.SetPixels(pixels);
+                committed.Apply(true, false);
+                return committed;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory GLB] Could not commit pixels for texture '" + source.name + "' (" + exception.Message + "); keeping the LoadImage texture.");
+                try
+                {
+                    source.Apply(true, false);
+                }
+                catch (Exception) { /* already warned above */ }
+                return source;
+            }
+        }
+
         private Texture2D GetMetallicGlossTexture(Dictionary<string, object> slot)
         {
             Texture2D source = TextureFromSlot(slot);
@@ -742,9 +773,13 @@ namespace StrangeTheory.EditorTools
             bool loaded = texture.LoadImage(imageBytes);
             if (!loaded)
             {
+                _texturesFailed++;
                 Debug.LogWarning("[Strange Theory GLB] Could not decode image '" + texture.name + "'.");
                 return null;
             }
+
+            _texturesLoaded++;
+            texture = CommitTexturePixels(texture);
 
             texture.wrapMode = TextureWrapMode.Repeat;
             texture.filterMode = FilterMode.Bilinear;
