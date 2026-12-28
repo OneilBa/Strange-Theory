@@ -183,9 +183,6 @@ public class SceneBuilder : Editor
         else
         {
             Debug.Log("[SceneBuilder] NPC textures folder: " + texFolder);
-            // Re-import the textures in case any failed to import earlier (a broken
-            // import can also look magenta). ForceUpdate guarantees a clean import.
-            AssetDatabase.ImportAsset(texFolder.TrimEnd('/'), ImportAssetOptions.ForceUpdate);
         }
 
         // material name (from the .mtl) -> diffuse texture file
@@ -224,14 +221,14 @@ public class SceneBuilder : Editor
 
                 if (map.TryGetValue(srcName, out string diffFile))
                 {
-                    Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + diffFile);
+                    Texture2D tex = LoadTexture(texFolder + diffFile, out string diffErr);
                     if (tex != null)
                     {
                         mat.SetTexture("_MainTex", tex);
                         mat.color = Color.white; // clear the grey .mtl tint now that there's a map
                         // Matching normal map, if present.
                         string normFile = diffFile.Replace("_diff_", "_norm_");
-                        Texture2D nrm = AssetDatabase.LoadAssetAtPath<Texture2D>(texFolder + normFile);
+                        Texture2D nrm = LoadTexture(texFolder + normFile, out string normErr);
                         if (nrm != null)
                         {
                             mat.SetTexture("_BumpMap", nrm);
@@ -242,7 +239,7 @@ public class SceneBuilder : Editor
                     }
                     else
                     {
-                        Debug.LogWarning("[SceneBuilder] diffuse not found: " + texFolder + diffFile);
+                        Debug.LogWarning("[SceneBuilder] diffuse not found: " + texFolder + diffFile + " (" + diffErr + ")");
                     }
                 }
                 newMats[i] = mat;
@@ -252,6 +249,26 @@ public class SceneBuilder : Editor
 
         Debug.Log("[SceneBuilder] NPC materials found: " + string.Join(", ", found.Distinct()));
         Debug.Log("[SceneBuilder] NPC texture pass complete: " + textured + " material(s) textured.");
+    }
+
+    // Load a Texture2D by path, forcing a synchronous re-import first.
+    // A texture whose .meta is missing the TextureImporter block (e.g. import was
+    // interrupted) will be returned as null by a plain LoadAssetAtPath, which leaves
+    // the material grey. ImportAsset with ForceUpdate fixes the .meta on the spot.
+    private static Texture2D LoadTexture(string path, out string err)
+    {
+        err = "";
+        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (tex != null && tex.width > 0)
+            return tex;
+
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+        tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (tex != null && tex.width > 0)
+            return tex;
+
+        err = "not imported as a valid Texture2D (width=" + (tex != null ? tex.width.ToString() : "null") + ")";
+        return null;
     }
 }
 #endif
