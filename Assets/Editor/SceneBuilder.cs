@@ -159,9 +159,23 @@ public class SceneBuilder : Editor
     // The source .mtl defines materials but never references the textures,
     // so she imports flat grey. We fix that here by mapping each material
     // name to its diffuse (color) texture and clearing the grey tint.
+    //
+    // It also logs every material name it finds and which folder the
+    // textures live in, so console output makes any mismatch obvious.
     static void ApplyNpcTextures(GameObject npc)
     {
-        string texFolder = "Assets/Models/Character Model/source/texture/";
+        // Possible texture folders (Unity sometimes imports as "texture" or "textures").
+        string[] candidateFolders =
+        {
+            "Assets/Models/Character Model/source/texture/",
+            "Assets/Models/Character Model/source/textures/",
+        };
+        string texFolder = candidateFolders.FirstOrDefault(f => Directory.Exists(f));
+        if (texFolder == null)
+        {
+            Debug.LogWarning("[SceneBuilder] No NPC texture folder found (looked in 'texture/' and 'textures/').");
+            texFolder = candidateFolders[0]; // fall back so the warnings below still name files
+        }
 
         // material name (from the .mtl) -> diffuse texture file
         var map = new Dictionary<string, string>
@@ -172,6 +186,14 @@ public class SceneBuilder : Editor
             { "eyes_outer", "eyes_diff_02.jpg" },
         };
 
+        // Report every material the importer actually gave us (helps verify the keys above).
+        var allNames = new List<string>();
+        foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
+            foreach (Material m in r.sharedMaterials)
+                if (m != null) allNames.Add(m.name);
+        Debug.Log("[SceneBuilder] NPC materials found: " + string.Join(", ", allNames.Distinct()));
+
+        int applied = 0;
         foreach (Renderer r in npc.GetComponentsInChildren<Renderer>())
         {
             foreach (Material m in r.sharedMaterials)
@@ -185,6 +207,8 @@ public class SceneBuilder : Editor
                         m.mainTexture = tex;
                         m.color = Color.white; // remove the 0.588 grey tint from the .mtl
                         EditorUtility.SetDirty(m);
+                        Debug.Log("[SceneBuilder] Textured '" + m.name + "' with " + texFolder + file);
+                        applied++;
                     }
                     else
                     {
@@ -193,6 +217,7 @@ public class SceneBuilder : Editor
                 }
             }
         }
+        Debug.Log("[SceneBuilder] NPC texture pass complete: " + applied + " material(s) textured from " + texFolder);
         AssetDatabase.SaveAssets();
     }
 }
