@@ -274,7 +274,17 @@ namespace StrangeTheory.EditorTools
                 Vector4 c3 = Column(matrix, 3);
                 Matrix4x4 gltfMatrix = new Matrix4x4(c0, c1, c2, c3);
                 Matrix4x4 mirror = Matrix4x4.Scale(new Vector3(1f, 1f, -1f));
-                nodeTransform.localMatrix = mirror * gltfMatrix * mirror;
+                Matrix4x4 unityMatrix = mirror * gltfMatrix * mirror;
+
+                // Transform has no settable localMatrix property in 2022.1,
+                // so decompose the matrix into position/rotation/scale.
+                Vector3 position;
+                Quaternion rotation;
+                Vector3 scale;
+                DecomposeMatrix(unityMatrix, out position, out rotation, out scale);
+                nodeTransform.localPosition = position;
+                nodeTransform.localRotation = rotation;
+                nodeTransform.localScale = scale;
                 return;
             }
 
@@ -303,6 +313,54 @@ namespace StrangeTheory.EditorTools
         {
             int b = column * 4;
             return new Vector4((float)m[b], (float)m[b + 1], (float)m[b + 2], (float)m[b + 3]);
+        }
+
+        private static void DecomposeMatrix(Matrix4x4 matrix, out Vector3 position, out Quaternion rotation, out Vector3 scale)
+        {
+            position = new Vector3(matrix.m03, matrix.m13, matrix.m23);
+
+            Vector3 column0 = new Vector3(matrix.m00, matrix.m10, matrix.m20);
+            Vector3 column1 = new Vector3(matrix.m01, matrix.m11, matrix.m21);
+            Vector3 column2 = new Vector3(matrix.m02, matrix.m12, matrix.m22);
+
+            scale = new Vector3(column0.magnitude, column1.magnitude, column2.magnitude);
+            if (Vector3.Dot(column0, Vector3.Cross(column1, column2)) < 0f)
+            {
+                scale.x = -scale.x;
+            }
+
+            Vector3 n0 = scale.x != 0f ? column0 / Mathf.Abs(scale.x) : column0;
+            Vector3 n1 = scale.y != 0f ? column1 / Mathf.Abs(scale.y) : column1;
+            Vector3 n2 = scale.z != 0f ? column2 / Mathf.Abs(scale.z) : column2;
+
+            Matrix4x4 rotationOnly = new Matrix4x4(
+                new Vector4(n0.x, n0.y, n0.z, 0f),
+                new Vector4(n1.x, n1.y, n1.z, 0f),
+                new Vector4(n2.x, n2.y, n2.z, 0f),
+                new Vector4(0f, 0f, 0f, 1f));
+            rotation = MatrixToQuaternion(rotationOnly);
+        }
+
+        private static Quaternion MatrixToQuaternion(Matrix4x4 m)
+        {
+            float trace = m.m00 + m.m11 + m.m22;
+            if (trace > 0f)
+            {
+                float s = Mathf.Sqrt(trace + 1f) * 2f;
+                return new Quaternion((m.m21 - m.m12) / s, (m.m02 - m.m20) / s, (m.m10 - m.m01) / s, 0.25f * s);
+            }
+            if (m.m00 > m.m11 && m.m00 > m.m22)
+            {
+                float s = Mathf.Sqrt(1f + m.m00 - m.m11 - m.m22) * 2f;
+                return new Quaternion(0.25f * s, (m.m01 + m.m10) / s, (m.m02 + m.m20) / s, (m.m21 - m.m12) / s);
+            }
+            if (m.m11 > m.m22)
+            {
+                float s = Mathf.Sqrt(1f + m.m11 - m.m00 - m.m22) * 2f;
+                return new Quaternion((m.m01 + m.m10) / s, 0.25f * s, (m.m12 + m.m21) / s, (m.m02 - m.m20) / s);
+            }
+            float s2 = Mathf.Sqrt(1f + m.m22 - m.m00 - m.m11) * 2f;
+            return new Quaternion((m.m02 + m.m20) / s2, (m.m12 + m.m21) / s2, 0.25f * s2, (m.m10 - m.m01) / s2);
         }
 
         private static Vector3 ConvertPosition(float x, float y, float z)
@@ -643,15 +701,8 @@ namespace StrangeTheory.EditorTools
                 return null;
             }
 
-            try
-            {
-                texture.Apply(true, false);
-            }
-            catch (Exception) { /* mipmaps are cosmetic; the texture still works */ }
-
             texture.wrapMode = TextureWrapMode.Repeat;
             texture.filterMode = FilterMode.Bilinear;
-            texture.anisotropyLevel = 4;
 
             _imageTextureCache[imageIndex] = texture;
             _createdTextures.Add(texture);

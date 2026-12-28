@@ -887,9 +887,9 @@ namespace StrangeTheory.EditorTools
                 // whatever the FBX origin is.
                 // (Go through a local variable: Transform.position returns a
                 // copy, so "transform.position.y += ..." does not compile.)
-                Vector3 npcPosition = npc.transform.position;
-                npcPosition.y += -bounds.min.y;
-                npc.transform.position = npcPosition;
+                Vector3 feetPosition = npc.transform.position;
+                feetPosition.y += -bounds.min.y;
+                npc.transform.position = feetPosition;
             }
 
             // Face the player spawn point.
