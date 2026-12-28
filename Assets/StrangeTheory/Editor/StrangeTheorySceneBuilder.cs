@@ -296,49 +296,97 @@ namespace StrangeTheory.EditorTools
             string bestPath = null;
             int bestScore = -1;
 
-            // The house is a .glb imported by our built-in importer. Depending on the Unity
-            // version it may show up as a Model *or* as a Prefab in searches,
-            // so look in both places (and finally in everything by extension).
-            HashSet<string> candidatePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            string[] searches = { "t:Model", "t:Prefab", "Sketchfab t:Prefab", "Sketchfab t:Model" };
-            foreach (string search in searches)
-            {
-                foreach (string guid in AssetDatabase.FindAssets(search))
-                {
-                    candidatePaths.Add(AssetDatabase.GUIDToAssetPath(guid));
-                }
-            }
-
-            if (candidatePaths.Count == 0)
+            // Assets imported by a ScriptedImporter (our built-in GLB importer)
+            // do not reliably match the "t:Model" / "t:Prefab" search filters,
+            // so scan *every* asset in the database by file extension...
+            try
             {
                 foreach (string guid in AssetDatabase.FindAssets(""))
                 {
-                    candidatePaths.Add(AssetDatabase.GUIDToAssetPath(guid));
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    int score = ScoreHousePath(path);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestPath = path;
+                    }
                 }
             }
-
-            foreach (string path in candidatePaths)
+            catch (Exception exception)
             {
-                string lower = path.ToLowerInvariant();
-                bool isGlb = lower.EndsWith(".glb") || lower.EndsWith(".gltf");
-                if (!isGlb)
-                {
-                    continue;
-                }
+                Debug.LogWarning("[Strange Theory] Asset search failed: " + exception.Message);
+            }
 
-                int score = 0;
-                if (lower.Contains("sketchfab")) score += 100;
-                if (lower.EndsWith(".glb")) score += 50;
-                if (lower.Contains("house")) score += 20;
-
-                if (score > bestScore)
+            // ...and fall back to scanning the actual files under Assets/.
+            // This also finds the .glb if Unity has not indexed/imported it yet
+            // (AssetDatabase.Refresh() at the start of the build imports it).
+            try
+            {
+                string assetsRoot = Application.dataPath;
+                foreach (string filePath in Directory.GetFiles(assetsRoot, "*.glb", SearchOption.AllDirectories))
                 {
-                    bestScore = score;
-                    bestPath = path;
+                    string assetPath = ToAssetPath(filePath);
+                    int score = ScoreHousePath(assetPath);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestPath = assetPath;
+                    }
                 }
+                foreach (string filePath in Directory.GetFiles(assetsRoot, "*.gltf", SearchOption.AllDirectories))
+                {
+                    string assetPath = ToAssetPath(filePath);
+                    int score = ScoreHousePath(assetPath);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestPath = assetPath;
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] File scan for the house model failed: " + exception.Message);
+            }
+
+            if (bestPath != null)
+            {
+                Debug.Log("[Strange Theory] House model found at: " + bestPath);
             }
 
             return bestPath;
+        }
+
+        private static int ScoreHousePath(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return -1;
+            }
+
+            string lower = path.ToLowerInvariant();
+            bool isGlb = lower.EndsWith(".glb") || lower.EndsWith(".gltf");
+            if (!isGlb)
+            {
+                return -1;
+            }
+
+            int score = 10;
+            if (lower.Contains("sketchfab")) score += 100;
+            if (lower.EndsWith(".glb")) score += 50;
+            if (lower.Contains("house")) score += 20;
+            return score;
+        }
+
+        private static string ToAssetPath(string absoluteFilePath)
+        {
+            string fullPath = Path.GetFullPath(absoluteFilePath).Replace('\\', '/');
+            string assetsRoot = Path.GetFullPath(Application.dataPath).Replace('\\', '/').TrimEnd('/');
+            if (fullPath.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                return "Assets" + fullPath.Substring(assetsRoot.Length);
+            }
+            return fullPath;
         }
 
         private static Dictionary<string, string> FindAnimationPaths()
