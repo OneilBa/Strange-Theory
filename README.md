@@ -46,6 +46,9 @@ the generated scene, your models/scripts are untouched).
   with colliders on walls/floors so you can't walk through walls.
 - **Ground** — a big 140 m × 140 m plane under everything.
 - **NPC_Girl_Alice** — Alice standing by the main entry, facing you, **Idle animation playing**.
+  Her textures are handled for you: the builder copies her diffuse/normal texture files next to
+  `Alice.fbx` (where the FBX importer looks for them) and assigns any still-missing diffuse
+  textures by material name. The house textures are embedded in the `.glb` and imported with it.
 - **Player** — first-person controller + Main Camera. You spawn in front of the main
   entry, looking straight at Alice with the house behind her.
 - **Sun** — Directional Light + skybox.
@@ -109,6 +112,10 @@ ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
   Re-running the button afterwards is fast.
 - **You walked through furniture:** only walls/floors/fences got colliders in stage 1 (furniture
   pieces are walk-through for now — collisions for furniture come in a later stage).
+- **Something looks grey/untextured?** Check the Console for the builder's texture audit line
+  (`[Strange Theory] Texture audit — House: X/Y ... Alice: A/B ...`). Materials without a base
+  texture are also listed by name in a warning right after it. Note that a few materials are
+  legitimately plain colours (glass, plain plaster) and will always count as untextured.
 - **Different Unity version?** Scripts target plain, long-stable Unity APIs (legacy Input,
   CharacterController, ModelImporter, AnimatorController) and are written to work on
   2022.1 LTS and newer (2022.3 LTS / Unity 6). If Hub asks you to pick/install an editor

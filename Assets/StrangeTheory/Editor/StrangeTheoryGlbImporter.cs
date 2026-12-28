@@ -50,6 +50,7 @@ namespace StrangeTheory.EditorTools
 
         private Texture2D[] _imageTextureCache;
         private Material[] _materialCache;
+        private readonly Dictionary<int, Texture2D> _metallicGlossCache = new Dictionary<int, Texture2D>();
         private Material _fallbackMaterial;
 
         private readonly List<Mesh> _createdMeshes = new List<Mesh>();
@@ -560,9 +561,10 @@ namespace StrangeTheory.EditorTools
                     material.SetFloat("_Roughness", (float)GetDouble(pbr, "roughnessFactor", 1.0));
                 }
 
-                // glTF stores roughness in G and metalness in B, which is
-                // exactly Unity Standard's _MetallicGlossMap layout.
-                Texture2D metallicRoughnessTexture = TextureFromSlot(GetDict(pbr, "metallicRoughnessTexture"));
+                // glTF stores roughness in G and metalness in B, but Unity
+                // Standard's _MetallicGlossMap expects smoothness (1-roughness)
+                // in G — so the texture is converted (green inverted) first.
+                Texture2D metallicRoughnessTexture = GetMetallicGlossTexture(GetDict(pbr, "metallicRoughnessTexture"));
                 if (metallicRoughnessTexture != null && material.HasProperty("_MetallicGlossMap"))
                 {
                     material.SetTexture("_MetallicGlossMap", metallicRoughnessTexture);
@@ -640,6 +642,49 @@ namespace StrangeTheory.EditorTools
             }
             int imageIndex = GetInt(textureDict, "source", -1);
             return imageIndex >= 0 ? GetImageTexture(imageIndex) : null;
+        }
+
+        private Texture2D GetMetallicGlossTexture(Dictionary<string, object> slot)
+        {
+            Texture2D source = TextureFromSlot(slot);
+            if (source == null)
+            {
+                return null;
+            }
+
+            int cacheKey = source.GetInstanceID();
+            Texture2D cached;
+            if (_metallicGlossCache.TryGetValue(cacheKey, out cached))
+            {
+                return cached;
+            }
+
+            try
+            {
+                Color[] pixels = source.GetPixels();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    pixels[i].r = 1f;
+                    pixels[i].g = 1f - pixels[i].g; // roughness -> smoothness
+                    pixels[i].a = 1f;
+                }
+
+                Texture2D converted = new Texture2D(source.width, source.height, TextureFormat.RGBA32, true);
+                converted.name = source.name + "_MetallicGloss";
+                converted.SetPixels(pixels);
+                converted.Apply(true, false);
+                converted.wrapMode = TextureWrapMode.Repeat;
+                converted.filterMode = FilterMode.Bilinear;
+
+                _createdTextures.Add(converted);
+                _metallicGlossCache[cacheKey] = converted;
+                return converted;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory GLB] Could not convert metallic/roughness texture '" + source.name + "': " + exception.Message);
+                return source;
+            }
         }
 
         private Texture2D GetImageTexture(int imageIndex)

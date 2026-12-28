@@ -138,6 +138,14 @@ namespace StrangeTheory.EditorTools
 
                 TrySetLegacyInputHandler();
 
+                // Alice's diffuse/normal texture files live in
+                // CharacterModel/textures/, but the FBX importer only looks in
+                // the folder next to Alice.fbx (source/model/textures/), which
+                // only contains the AO/metallic maps. Copy the missing texture
+                // files over BEFORE configuring/reimporting her, so her skin,
+                // clothes and hair actually get their textures.
+                CopyAliceTexturesToModelFolder(alicePath);
+
                 EditorUtility.DisplayProgressBar("Strange Theory", "2/7 Setting Alice + animations to Humanoid rig (this import can take a minute)...", 0.15f);
                 ConfigureHumanoidRig(alicePath, false);
                 foreach (KeyValuePair<string, string> entry in animationPaths)
@@ -203,8 +211,10 @@ namespace StrangeTheory.EditorTools
                 Vector3 npcPosition;
                 ComputeSpawnPoints(house, houseBounds, out playerSpawn, out playerLookTarget, out npcPosition);
 
-                CreateNpc(alicePrefab, npcPosition, playerSpawn, controllerPath, aliceAvatar);
+                GameObject alice = CreateNpc(alicePrefab, npcPosition, playerSpawn, controllerPath, aliceAvatar);
                 GameObject player = CreatePlayer(playerSpawn, playerLookTarget);
+
+                string textureSummary = AuditTextures(house, alice);
 
                 EditorUtility.DisplayProgressBar("Strange Theory", "6/7 Saving Assets/Scenes/MainScene.unity...", 0.85f);
                 EnsureFolder(ScenesFolder);
@@ -240,6 +250,7 @@ namespace StrangeTheory.EditorTools
                     "• Alice the NPC girl, idle animation playing\n" +
                     "• You: first-person player\n\n" +
                     "Press Play and use:\nWASD = walk, Mouse = look,\nShift = sprint, Space = jump,\nEsc = free cursor, Click = lock again.\n\n" +
+                    "Textures: " + textureSummary + "\n\n" +
                     "Saved as:\n" + ScenePath,
                     "OK");
             }
@@ -518,6 +529,79 @@ namespace StrangeTheory.EditorTools
         }
 
         /// <summary>
+        /// Copies Alice's texture files from CharacterModel/textures/ into
+        /// source/model/textures/ (next to Alice.fbx), skipping files that
+        /// already exist there. The FBX importer resolves the texture paths
+        /// embedded in the FBX relative to the model folder, so without this
+        /// step her diffuse/normal maps are missing and she imports grey.
+        /// Best-effort only — never fails the build.
+        /// </summary>
+        private static void CopyAliceTexturesToModelFolder(string alicePath)
+        {
+            try
+            {
+                string modelDir = Path.GetDirectoryName(alicePath).Replace('\\', '/');
+                string characterRoot = Path.GetDirectoryName(Path.GetDirectoryName(modelDir)).Replace('\\', '/');
+                string sourceDir = characterRoot + "/textures";
+                string targetDir = modelDir + "/textures";
+
+                string sourceAbs = ToAbsoluteAssetPath(sourceDir);
+                string targetAbs = ToAbsoluteAssetPath(targetDir);
+                if (!Directory.Exists(sourceAbs))
+                {
+                    Debug.LogWarning("[Strange Theory] Alice texture folder not found at " + sourceDir + " — skipping texture copy.");
+                    return;
+                }
+
+                Directory.CreateDirectory(targetAbs);
+
+                int copied = 0;
+                foreach (string filePath in Directory.GetFiles(sourceAbs))
+                {
+                    string extension = Path.GetExtension(filePath);
+                    bool isTexture =
+                        extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".tga", StringComparison.OrdinalIgnoreCase);
+                    if (!isTexture)
+                    {
+                        continue;
+                    }
+
+                    string destination = Path.Combine(targetAbs, Path.GetFileName(filePath));
+                    if (File.Exists(destination))
+                    {
+                        continue;
+                    }
+
+                    File.Copy(filePath, destination);
+                    copied++;
+                }
+
+                Debug.Log("[Strange Theory] Copied " + copied + " Alice texture file(s) into " + targetDir + " so the FBX importer finds her diffuse/normal maps.");
+                if (copied > 0)
+                {
+                    AssetDatabase.Refresh();
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not copy Alice textures next to her model: " + exception.Message);
+            }
+        }
+
+        private static string ToAbsoluteAssetPath(string assetPath)
+        {
+            string normalized = assetPath.Replace('\\', '/');
+            if (normalized.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(Application.dataPath, normalized.Substring("Assets/".Length));
+            }
+            return normalized;
+        }
+
+        /// <summary>
         /// Alice's FBX materials may come in without their diffuse textures.
         /// If a material has no main texture but the project contains a
         /// "&lt;Material&gt;_Diffuse" texture (CharacterModel/textures), assign it.
@@ -547,9 +631,25 @@ namespace StrangeTheory.EditorTools
                         continue;
                     }
 
-                    string texturePath;
-                    if (!diffuseByBaseName.TryGetValue(material.name + "_Diffuse", out texturePath) &&
-                        !diffuseByBaseName.TryGetValue(material.name + "_BaseColor", out texturePath))
+                    string texturePath = null;
+                    bool foundTexture =
+                        diffuseByBaseName.TryGetValue(material.name + "_Diffuse", out texturePath) ||
+                        diffuseByBaseName.TryGetValue(material.name + "_BaseColor", out texturePath);
+                    if (!foundTexture)
+                    {
+                        // Fallback: material names sometimes carry extra
+                        // suffixes — take any "<Material>*_Diffuse" texture.
+                        foreach (KeyValuePair<string, string> entry in diffuseByBaseName)
+                        {
+                            if (entry.Key.StartsWith(material.name, StringComparison.OrdinalIgnoreCase))
+                            {
+                                texturePath = entry.Value;
+                                foundTexture = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!foundTexture)
                     {
                         continue;
                     }
@@ -560,13 +660,16 @@ namespace StrangeTheory.EditorTools
                         continue;
                     }
 
+                    // Assign even if a slot already has something: after a
+                    // reimport the slot can hold a missing/wrong texture, and
+                    // the file we found by material name is the right one.
                     bool assigned = false;
-                    if (material.HasProperty("_MainTex") && material.GetTexture("_MainTex") == null)
+                    if (material.HasProperty("_MainTex"))
                     {
                         material.SetTexture("_MainTex", texture);
                         assigned = true;
                     }
-                    if (material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") == null)
+                    if (material.HasProperty("_BaseMap"))
                     {
                         material.SetTexture("_BaseMap", texture);
                         assigned = true;
@@ -1030,6 +1133,62 @@ namespace StrangeTheory.EditorTools
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
+
+        private static string AuditTextures(GameObject house, GameObject alice)
+        {
+            List<string> houseMissing = new List<string>();
+            List<string> aliceMissing = new List<string>();
+            int houseTotal;
+            int houseTextured;
+            int aliceTotal;
+            int aliceTextured;
+            CountMaterialTextures(house, out houseTotal, out houseTextured, houseMissing);
+            CountMaterialTextures(alice, out aliceTotal, out aliceTextured, aliceMissing);
+
+            Debug.Log("[Strange Theory] Texture audit — House: " + houseTextured + "/" + houseTotal +
+                      " materials have a base texture. Alice: " + aliceTextured + "/" + aliceTotal + ".");
+            if (houseMissing.Count > 0)
+            {
+                Debug.LogWarning("[Strange Theory] House materials WITHOUT a base texture (first few): " + string.Join(", ", houseMissing.ToArray()));
+            }
+            if (aliceMissing.Count > 0)
+            {
+                Debug.LogWarning("[Strange Theory] Alice materials WITHOUT a base texture (first few): " + string.Join(", ", aliceMissing.ToArray()));
+            }
+
+            return "House " + houseTextured + "/" + houseTotal + ", Alice " + aliceTextured + "/" + aliceTotal + " materials have textures.";
+        }
+
+        private static void CountMaterialTextures(GameObject root, out int total, out int textured, List<string> missingNames)
+        {
+            total = 0;
+            textured = 0;
+            HashSet<Material> seen = new HashSet<Material>();
+
+            foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null || !seen.Add(material))
+                    {
+                        continue;
+                    }
+
+                    total++;
+                    bool hasTexture =
+                        (material.HasProperty("_MainTex") && material.GetTexture("_MainTex") != null) ||
+                        (material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null);
+                    if (hasTexture)
+                    {
+                        textured++;
+                    }
+                    else if (missingNames.Count < 8)
+                    {
+                        missingNames.Add(material.name);
+                    }
+                }
+            }
+        }
 
         private static bool TryGetRendererBounds(GameObject root, out Bounds bounds)
         {
