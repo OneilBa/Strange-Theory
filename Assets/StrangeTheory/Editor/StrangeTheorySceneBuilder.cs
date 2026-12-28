@@ -37,8 +37,9 @@ namespace StrangeTheory.EditorTools
     ///      it first in File > Build Settings.
     ///
     /// Running it again simply rebuilds the scene from scratch.
-    /// Requirements: the glTFast package (com.unity.cloud.gltfast, already
-    /// listed in Packages/manifest.json) so Unity can import the .glb house.
+    /// Requirements: none extra. The .glb house is imported by the built-in
+    /// importer shipped in this project (Editor/StrangeTheoryGlbImporter.cs),
+    /// so no package downloads are needed.
     /// </summary>
     public static class StrangeTheorySceneBuilder
     {
@@ -116,9 +117,10 @@ namespace StrangeTheory.EditorTools
                         "Strange Theory — house not found",
                         "I could not find the house model (.glb / .gltf).\n\n" +
                         "Expected something like:\nAssets/StrangeTheory/HouseFurniture/source/Sketchfab_....glb\n\n" +
-                        "If the file is there, Unity probably still needs the glTFast package " +
-                        "to import .glb files. It is listed in Packages/manifest.json, so just " +
-                        "reopen the project and let the Package Manager install it, then try again.",
+                        "The project includes its own .glb importer " +
+                        "(Editor/StrangeTheoryGlbImporter.cs), so no package install is needed. " +
+                        "If the file is there, check the Console (Window > General > Console) " +
+                        "for a '[Strange Theory GLB]' import error, fix that, then try again.",
                         "OK");
                     return;
                 }
@@ -164,11 +166,11 @@ namespace StrangeTheory.EditorTools
                     EditorUtility.DisplayDialog(
                         "Strange Theory — house could not be imported",
                         "Unity found the .glb file but cannot turn it into a 3D object.\n\n" +
-                        "This almost always means the glTFast package is missing.\n\n" +
-                        "Fix: Window > Package Manager > Packages: Unity Registry >\n" +
-                        "search 'glTFast' > Install. Then run this menu again.\n\n" +
-                        "(manifest.json in this project already asks for it — reopening the " +
-                        "project installs it automatically.)",
+                        "The built-in importer (Editor/StrangeTheoryGlbImporter.cs) may have failed, " +
+                        "or an older failed import is cached. Check the Console for a " +
+                        "'[Strange Theory GLB]' error. If there is none: select the .glb file in the " +
+                        "Project window, right-click -> Reimport, wait for it to finish, then run " +
+                        "this menu again.",
                         "OK");
                     return;
                 }
@@ -294,7 +296,7 @@ namespace StrangeTheory.EditorTools
             string bestPath = null;
             int bestScore = -1;
 
-            // The house is a .glb imported by glTFast. Depending on the Unity
+            // The house is a .glb imported by our built-in importer. Depending on the Unity
             // version it may show up as a Model *or* as a Prefab in searches,
             // so look in both places (and finally in everything by extension).
             HashSet<string> candidatePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -883,7 +885,11 @@ namespace StrangeTheory.EditorTools
 
                 // Put her feet exactly on the ground plane (y = 0),
                 // whatever the FBX origin is.
-                npc.transform.position.y += -bounds.min.y;
+                // (Go through a local variable: Transform.position returns a
+                // copy, so "transform.position.y += ..." does not compile.)
+                Vector3 npcPosition = npc.transform.position;
+                npcPosition.y += -bounds.min.y;
+                npc.transform.position = npcPosition;
             }
 
             // Face the player spawn point.

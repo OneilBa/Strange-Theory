@@ -12,10 +12,11 @@ You do **not** need to build anything by hand. The whole scene is created by one
    - The project is tagged for Unity **2022.1.24f1**, so if that's the editor you have installed,
      Hub opens it directly — nothing to install. (Newer editors like 2022.3 LTS / Unity 6 also work:
      in the Hub dialog just pick your installed version from the dropdown.)
-   - glTFast is pinned to **6.2.0** on purpose: that release supports Unity 2020.1+, so it installs
-     cleanly on 2022.1 (newer glTFast releases dropped old editors).
-   - First opening takes a while: Unity imports your ~270 MB of models and installs the
-     **glTFast** package (needed to import the house `.glb`). Wait until the import bar finishes.
+   - **No package downloads needed.** The house `.glb` is imported by a small importer that ships
+     inside this project (`Assets/StrangeTheory/Editor/StrangeTheoryGlbImporter.cs`), so the project
+     works even on networks where Unity's package registry (packages.unity.com) is unreachable.
+   - First opening takes a while: Unity imports your ~270 MB of models (including the big house
+     `.glb`, using the built-in project importer). Wait until the import bar finishes.
 
 2. **Press the button**
    - Top menu → **Tools > Strange Theory > Build Main Scene**
@@ -72,7 +73,7 @@ Assets/
       NpcGirl.cs                 (Alice placeholder, Interact() stub for later)
     Editor/
       StrangeTheorySceneBuilder.cs   (Tools > Strange Theory > Build Main Scene)
-Packages/manifest.json        (includes glTFast so the .glb house imports)
+Packages/manifest.json        (built-in Unity modules only — no downloads needed)
 ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
 ```
 
@@ -87,9 +88,14 @@ ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
 - **No "Tools > Strange Theory" menu?** The Editor script didn't compile or isn't imported
   yet. Wait for the first import to finish, then check the Console (Window > General > Console)
   for red errors. The three scripts are in `Assets/StrangeTheory/Scripts` and `.../Editor`.
-- **House is missing / pink / can't be imported:** the .glb needs the **glTFast** package
-  (`com.unity.cloud.gltfast`). It's in `Packages/manifest.json`, so reopening the project
-  installs it. Manual fix: Window > Package Manager > Unity Registry > search "glTFast" > Install.
+- **House is missing / pink / can't be imported:** the house is imported by the project's own
+  importer (`Editor/StrangeTheoryGlbImporter.cs`) — no package needed. Check the Console for a
+  `[Strange Theory GLB]` error; if the import is stuck from an earlier failed attempt, select the
+  `.glb` in the Project window → right-click → **Reimport**. (If you still see a
+  "com.unity.cloud.gltfast: Access denied / invalid dependencies" package error from an older
+  version of this project: close Unity, delete the `Library` folder and
+  `Packages/packages-lock.json`, pull this branch again, and reopen — the current manifest needs
+  no downloads at all.)
 - **Alice stands in T-pose and doesn't idle:** her rig (Character Creator `CC_Base_*` bones)
   must avatar-map as Humanoid. The builder sets Rig = Humanoid automatically; if Unity still
   can't build her avatar, a yellow warning appears in the Console. Fix once by hand:
@@ -107,7 +113,8 @@ ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
   CharacterController, ModelImporter, AnimatorController) and are written to work on
   2022.1 LTS and newer (2022.3 LTS / Unity 6). If Hub asks you to pick/install an editor
   version, select the one you already have installed from the dropdown — no need to
-  download a different editor. glTFast 6.2.0 (pinned in manifest.json) supports 2022.1+.
+  download a different editor. The .glb importer is built into the project, so no
+  registry packages are required on any version.
 
 ## ➡ Next steps (later stages, not in this build)
 
