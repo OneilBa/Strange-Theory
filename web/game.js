@@ -7,6 +7,10 @@
 'use strict';
 (function () {
 
+  // Global constant (hoisted to the top so init-time code like
+  // resize() -> buildBackground() can use it before the Utils block runs).
+  const TAU = Math.PI * 2;
+
   // ---------------- Canvas & sizing ----------------
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
@@ -18,6 +22,11 @@
   const ovHint = document.getElementById('ovHint');
 
   let W = 0, H = 0, DPR = 1;
+
+  // Background arrays (declared up here so resize() -> buildBackground() can
+  // access them during init; const in the TDZ would throw if declared later).
+  const stars = [];
+  const nebulas = [];
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -33,13 +42,13 @@
   window.addEventListener('resize', resize);
   resize();
 
-  // ---------------- Utils ----------------
-  const TAU = Math.PI * 2;
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const randInt = (a, b) => Math.floor(rand(a, b + 1));
-  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
+  // ---------------- Utils (function declarations -> hoisted, safe to use
+  // from init code like resize()/buildBackground() before this block runs) ----------------
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function dist2(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
 
   // ---------------- Audio (procedural, Web Audio API) ----------------
   const Audio = {
@@ -82,6 +91,11 @@
   // ---------------- Input ----------------
   const input = { mx: 0, my: 0, hasPointer: false, keys: {} };
   function setPointer(x, y) { input.mx = x; input.my = y; input.hasPointer = true; }
+
+  // Fire a theory burst. Called on click/tap; delegates to the player's
+  // burst method, guarded so it's safe to call before the game has started.
+  function burst() { if (state && player && state.phase === 'play') player.burst(); }
+
   canvas.addEventListener('mousemove', (e) => setPointer(e.clientX, e.clientY));
   canvas.addEventListener('touchmove', (e) => {
     if (e.touches[0]) { setPointer(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
@@ -408,8 +422,6 @@
   }
 
   // ---------------- Background ----------------
-  const stars = [];
-  const nebulas = [];
   function buildBackground() {
     stars.length = 0; nebulas.length = 0;
     const n = Math.floor((W * H) / 9000);
