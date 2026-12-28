@@ -400,17 +400,47 @@ namespace StrangeTheory.EditorTools
 
             try
             {
-                importer.animationType = ModelImporterAnimationType.Humanoid;
+                // NOTE: the Humanoid enum member is called "Human" in some
+                // Unity versions (incl. the 2022.1 docs) and "Humanoid" in
+                // others, so resolve it by name at runtime instead of
+                // referencing the member directly (which would not compile
+                // on versions using the other name).
+                System.Type animationTypeEnum = typeof(ModelImporterAnimationType);
+                object humanoidValue = null;
+                foreach (string memberName in new[] { "Human", "Humanoid" })
+                {
+                    if (System.Enum.IsDefined(animationTypeEnum, memberName))
+                    {
+                        humanoidValue = System.Enum.Parse(animationTypeEnum, memberName);
+                        break;
+                    }
+                }
+                if (humanoidValue != null)
+                {
+                    importer.animationType = (ModelImporterAnimationType)humanoidValue;
+                }
+
                 importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
 
-                ModelImporterClipAnimation[] clips = importer.clips;
+                // ModelImporter has no "clips" property: edited clip settings
+                // live in clipAnimations, and the FBX takes are exposed as
+                // defaultClipAnimations. Use the edited list if present,
+                // otherwise start from the defaults (the documented pattern).
+                ModelImporterClipAnimation[] clips = importer.clipAnimations;
+                if (clips == null || clips.Length == 0)
+                {
+                    clips = importer.defaultClipAnimations;
+                }
+
                 if (clips != null && clips.Length > 0)
                 {
                     for (int i = 0; i < clips.Length; i++)
                     {
                         // Mixamo clips are often all named similarly; the file
-                        // name is the reliable hint for looping.
-                        clips[i].isLooping = loopClips;
+                        // name is the reliable hint for looping. On the
+                        // importer clip the looping flag is called "loop"
+                        // ("isLooping" only exists on the imported AnimationClip).
+                        clips[i].loop = loopClips;
                     }
                     importer.clipAnimations = clips;
                 }
