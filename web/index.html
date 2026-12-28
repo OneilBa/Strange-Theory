@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Strange Theory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game">
+    <canvas id="canvas"></canvas>
+
+    <!-- Overlay screens: menu / pause / game over (toggled by JS) -->
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <h1 class="title" id="ovTitle">STRANGE THEORY</h1>
+        <p class="subtitle" id="ovSubtitle">A particle drifting through the unresolved.</p>
+        <div class="controls" id="ovControls">
+          <div class="ctrl"><span class="key">MOVE</span><span>Mouse / Touch / WASD</span></div>
+          <div class="ctrl"><span class="key">BURST</span><span>Click / Tap to shockwave</span></div>
+          <div class="ctrl"><span class="key">PAUSE</span><span>P / Esc</span></div>
+        </div>
+        <button class="btn" id="ovBtn">PLAY</button>
+        <p class="hint" id="ovHint"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
