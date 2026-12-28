@@ -82,6 +82,12 @@ public class SceneBuilder : Editor
         }
 
         // --- 5. Girl NPC ---
+        // Force a clean re-import of the .obj with materials enabled. The OBJ's
+        // .meta was broken (no ModelImporter block), which left the mesh with a
+        // single null material and no submesh split -> grey/magenta and no way to
+        // match textures by name. Re-importing with importMaterials=true generates
+        // proper .mat assets (named after the .mtl entries) + per-material submeshes.
+        ReimportNpc();
         GameObject npcPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(NpcPath);
         if (npcPrefab == null)
         {
@@ -155,6 +161,30 @@ public class SceneBuilder : Editor
         return b;
     }
 
+    // Force Unity to (re)import the NPC .obj with materials enabled.
+    // A broken/missing .meta can leave the mesh imported with no materials and a
+    // single null material slot, which renders grey and can't be matched to
+    // textures by name. Re-importing with importMaterials=true generates the
+    // .mat assets (named after the .mtl entries) and splits the mesh into
+    // per-material submeshes, so the renderer exposes named materials.
+    static void ReimportNpc()
+    {
+        var importer = AssetImporter.GetAtPath(NpcPath) as ModelImporter;
+        if (importer == null)
+        {
+            Debug.LogError("[SceneBuilder] Could not get ModelImporter for NPC .obj: " + NpcPath);
+            return;
+        }
+        // Import materials straight from the .mtl (generates .mat assets).
+        importer.importMaterials = true;
+        importer.importMaterialName = MaterialImportMode.ImportViaMaterialDescription;
+        importer.importVisibility = true;
+        importer.SaveOutsideOfAssets = false;
+        Debug.Log("[SceneBuilder] Re-importing NPC .obj with materials enabled...");
+        importer.Import();
+        AssetDatabase.Refresh();
+    }
+
     // Wire the girl's real textures onto her materials.
     //
     // The .obj + .mtl import in Unity 2022 often gives the mesh materials that
@@ -185,13 +215,32 @@ public class SceneBuilder : Editor
             Debug.Log("[SceneBuilder] NPC textures folder: " + texFolder);
         }
 
-        // material name (from the .mtl) -> diffuse texture file
-        var map = new Dictionary<string, string>
+        // The .mtl defines these materials in this order; the imported mesh's
+        // submeshes follow the same order. We match textures by material NAME
+        // (primary) and fall back to slot INDEX (when the material is null) so the
+        // pass still works even if the import didn't generate named materials.
+        string[] mtlOrder =
+        {
+            "ground", "body", "cloth", "ring", "light", "hair_inner",
+            "hair_outer", "eyes_inner", "eyes_outer", "eyelash", "tear", "fur"
+        };
+
+        // diffuse parts: material name -> diffuse texture file
+        var diffMap = new Dictionary<string, string>
         {
             { "body",       "body_diff_01.jpg" },
             { "cloth",      "cloth_diff_01.jpg" },
             { "eyes_inner", "eyes_diff_02.jpg" },
             { "eyes_outer", "eyes_diff_02.jpg" },
+        };
+
+        // alpha-only parts (cutout): material name -> alpha map file
+        var alphaMap = new Dictionary<string, string>
+        {
+            { "hair_inner", "hair_inner_alpha_01.jpg" },
+            { "hair_outer", "hair_outer_alpha_01.jpg" },
+            { "eyelash",    "eyelash_alpha_01.jpg" },
+            { "fur",        "fur_alpha_01.jpg" },
         };
 
         Shader standard = Shader.Find("Standard");
@@ -210,16 +259,54 @@ public class SceneBuilder : Editor
             for (int i = 0; i < r.sharedMaterials.Length; i++)
             {
                 Material src = r.sharedMaterials[i];
-                string srcName = src != null ? src.name : ("slot" + i);
-                string srcShader = src != null ? src.shader.name : "null";
-                found.Add(srcName + " [" + srcShader + "]");
+                string srcName = src != null ? src.name : "";
 
-                // Fresh, guaranteed-valid Standard material -> kills any magenta.
+                // Determine which material this slot is: by name, or by index.
+                string key = srcName;
+                if (string.IsNullOrEmpty(key))
+                {
+                    // Null/unnamed material: fall back to the .mtl order by slot index.
+                    key = (i >= 0 && i < mtlOrder.Length) ? mtlOrder[i] : ("slot" + i);
+                }
+                string srcShader = src != null ? src.shader.name : "null";
+                found.Add(key + " [" + srcShader + "]");
+
+                // Fresh, guaranteed-valid Standard material -> kills any magenta/grey.
                 Material mat = new Material(standard);
-                mat.name = srcName + " (StrangeTheory)";
+                mat.name = key + " (StrangeTheory)";
                 if (src != null) mat.color = src.color; // carry over the .mtl base colour
 
-                if (map.TryGetValue(srcName, out string diffFile))
+                bool applied = false;
+
+                // Alpha-cutout parts (hair/eyelash/fur): use the alpha map as mainTex.
+                if (alphaMap.TryGetValue(key, out string alphaFile))
+                {
+                    Texture2D aTex = LoadTexture(texFolder + alphaFile, out string aErr);
+                    if (aTex != null)
+                    {
+                        mat.SetTexture("_MainTex", aTex);
+                        mat.color = Color.white;
+                        mat.SetFloat("_AlphaCutoff", 0.5f);
+                        mat.EnableKeyword("_ALPHATEST_ON");
+                        // normal map if present
+                        string normFile = alphaFile.Replace("_alpha_", "_norm_");
+                        Texture2D nrm = LoadTexture(texFolder + normFile, out string nErr);
+                        if (nrm != null)
+                        {
+                            mat.SetTexture("_BumpMap", nrm);
+                            mat.EnableKeyword("_NORMALMAP");
+                        }
+                        Debug.Log("[SceneBuilder] Textured (alpha cutout) '" + key + "' <- " + texFolder + alphaFile);
+                        textured++;
+                        applied = true;
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[SceneBuilder] alpha map not found: " + texFolder + alphaFile + " (" + aErr + ")");
+                    }
+                }
+                // Diffuse parts (body/cloth/eyes).
+                else if (diffMap.TryGetValue(key, out string diffFile))
                 {
                     Texture2D tex = LoadTexture(texFolder + diffFile, out string diffErr);
                     if (tex != null)
@@ -234,14 +321,19 @@ public class SceneBuilder : Editor
                             mat.SetTexture("_BumpMap", nrm);
                             mat.EnableKeyword("_NORMALMAP");
                         }
-                        Debug.Log("[SceneBuilder] Textured '" + srcName + "' <- " + texFolder + diffFile);
+                        Debug.Log("[SceneBuilder] Textured '" + key + "' <- " + texFolder + diffFile);
                         textured++;
+                        applied = true;
                     }
                     else
                     {
                         Debug.LogWarning("[SceneBuilder] diffuse not found: " + texFolder + diffFile + " (" + diffErr + ")");
                     }
                 }
+                // No texture available: leave a plain Standard material (solid base colour).
+                if (!applied)
+                    Debug.Log("[SceneBuilder] '" + key + "' -> plain Standard (no matching texture).");
+
                 newMats[i] = mat;
             }
             r.materials = newMats; // assign the rebuilt instances
