@@ -9,7 +9,7 @@ You do **not** need to build anything by hand. The whole scene is created by one
 1. **Open the project in Unity Hub**
    - Unity Hub → **Add project** (or **Open**) → select this repo folder (`Strange-Theory`) → open it.
    - This repo *is* a Unity project now (it has `Packages/` + `ProjectSettings/` + `Assets/`).
-   - The project is tagged for Unity **2022.1.24.f1**, so if that's the editor you have installed,
+   - The project is tagged for Unity **2022.1.24f1**, so if that's the editor you have installed,
      Hub opens it directly — nothing to install. (Newer editors like 2022.3 LTS / Unity 6 also work:
      in the Hub dialog just pick your installed version from the dropdown.)
    - glTFast is pinned to **6.2.0** on purpose: that release supports Unity 2020.1+, so it installs
@@ -73,7 +73,7 @@ Assets/
     Editor/
       StrangeTheorySceneBuilder.cs   (Tools > Strange Theory > Build Main Scene)
 Packages/manifest.json        (includes glTFast so the .glb house imports)
-ProjectSettings/ProjectVersion.txt   (2022.1.24.f1)
+ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
 ```
 
 > **Why were the folders moved?** Unity only imports files that live under `Assets/`.
