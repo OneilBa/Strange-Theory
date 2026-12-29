@@ -1602,15 +1602,6 @@ namespace StrangeTheory.EditorTools
                     continue;
                 }
 
-                // Guarantee looping clips really loop: without this the
-                // imported clip can end after ~1s and the Animator holds
-                // the last frame (legs frozen while she glides along).
-                if (spec.Loop && !clip.isLooping)
-                {
-                    clip.isLooping = true;
-                    EditorUtility.SetDirty(clip);
-                }
-
                 AnimatorState state = stateMachine.AddState(spec.StateName);
                 state.motion = clip;
                 state.speed = 1f;
