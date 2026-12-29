@@ -33,7 +33,7 @@ namespace StrangeTheory.EditorTools
     /// mirrored on Z, triangle winding is flipped, and node rotations are
     /// converted accordingly.
     /// </summary>
-    [ScriptedImporter(1, "glb")]
+    [ScriptedImporter(2, "glb")]
     public class StrangeTheoryGlbImporter : ScriptedImporter
     {
         private Dictionary<string, object> _root;
@@ -592,6 +592,87 @@ namespace StrangeTheory.EditorTools
             return _fallbackMaterial;
         }
 
+        private static void ConfigureStandardShaderMode(Material material, string alphaMode, double alphaCutoff)
+        {
+            if (material == null)
+            {
+                return;
+            }
+
+            bool isMask = string.Equals(alphaMode, "MASK", StringComparison.OrdinalIgnoreCase);
+            bool isBlend = string.Equals(alphaMode, "BLEND", StringComparison.OrdinalIgnoreCase);
+
+            // Unity's Standard shader stores the blend mode in _Mode:
+            // 0=Opaque, 1=Cutout, 2=Fade, 3=Transparent. Setting renderQueue
+            // without setting _Mode makes Unity complain that the queue is
+            // outside the range for the selected blend mode and reset it.
+            if (material.HasProperty("_Mode"))
+            {
+                material.SetFloat("_Mode", isMask ? 1f : isBlend ? 2f : 0f);
+            }
+
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.DisableKeyword("_ALPHABLEND_ON");
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+
+            if (isMask)
+            {
+                material.EnableKeyword("_ALPHATEST_ON");
+                if (material.HasProperty("_Cutoff"))
+                {
+                    material.SetFloat("_Cutoff", Mathf.Clamp01((float)alphaCutoff));
+                }
+                if (material.HasProperty("_SrcBlend"))
+                {
+                    material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+                }
+                if (material.HasProperty("_DstBlend"))
+                {
+                    material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+                }
+                if (material.HasProperty("_ZWrite"))
+                {
+                    material.SetFloat("_ZWrite", 1f);
+                }
+                material.renderQueue = 2450; // AlphaTest
+            }
+            else if (isBlend)
+            {
+                // glTF BLEND is ordinary alpha blending (not premultiplied),
+                // which is the Standard shader's Fade mode.
+                material.EnableKeyword("_ALPHABLEND_ON");
+                if (material.HasProperty("_SrcBlend"))
+                {
+                    material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                }
+                if (material.HasProperty("_DstBlend"))
+                {
+                    material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                }
+                if (material.HasProperty("_ZWrite"))
+                {
+                    material.SetFloat("_ZWrite", 0f);
+                }
+                material.renderQueue = 3000; // Transparent
+            }
+            else
+            {
+                if (material.HasProperty("_SrcBlend"))
+                {
+                    material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+                }
+                if (material.HasProperty("_DstBlend"))
+                {
+                    material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+                }
+                if (material.HasProperty("_ZWrite"))
+                {
+                    material.SetFloat("_ZWrite", 1f);
+                }
+                material.renderQueue = 2000; // Geometry
+            }
+        }
+
         private Material GetMaterial(int materialIndex)
         {
             if (materialIndex < 0 || materialIndex >= _materials.Count)
@@ -679,20 +760,7 @@ namespace StrangeTheory.EditorTools
             }
 
             string alphaMode = GetString(materialDict, "alphaMode", "OPAQUE");
-            if (alphaMode == "MASK")
-            {
-                material.EnableKeyword("_ALPHATEST_ON");
-                if (material.HasProperty("_Cutoff"))
-                {
-                    material.SetFloat("_Cutoff", (float)GetDouble(materialDict, "alphaCutoff", 0.5));
-                }
-                material.renderQueue = 2450;
-            }
-            else if (alphaMode == "BLEND")
-            {
-                material.EnableKeyword("_ALPHABLEND_ON");
-                material.renderQueue = 3000;
-            }
+            ConfigureStandardShaderMode(material, alphaMode, GetDouble(materialDict, "alphaCutoff", 0.5));
 
             if (GetBool(materialDict, "doubleSided", false) && material.HasProperty("_Cull"))
             {
@@ -712,6 +780,11 @@ namespace StrangeTheory.EditorTools
                     currentColor.g * vertexTint.g,
                     currentColor.b * vertexTint.b,
                     currentColor.a * vertexTint.a);
+
+                if (material.name.StartsWith("TC_Grass_Method", StringComparison.OrdinalIgnoreCase))
+                {
+                    Debug.Log("[Strange Theory GLB] Tree material '" + material.name + "' tinted from vertex colors: " + material.color);
+                }
             }
 
             _materialCache[materialIndex] = material;

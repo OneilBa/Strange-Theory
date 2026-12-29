@@ -197,27 +197,35 @@ namespace StrangeTheory.EditorTools
                     return;
                 }
 
-                // If the house still has no textured materials, it was
-                // probably first imported while the importer script had
-                // compile errors (Safe Mode days) and that result got cached.
-                // Force one clean reimport so the fixed importer runs on it.
+                // Unity can keep a cached .glb import from an older importer
+                // version. Verify the actual materials (extracted textures,
+                // tree vertex-colour tint, Standard shader _Mode/render
+                // queue) and force a clean synchronous reimport if stale.
                 if (housePrefab != null)
                 {
                     int houseTotalMaterials;
                     int houseTexturedMaterials;
                     List<string> houseMissingAtImport = new List<string>();
                     CountMaterialTextures(housePrefab, out houseTotalMaterials, out houseTexturedMaterials, houseMissingAtImport);
-                    bool houseUsesExtracted = HouseUsesExtractedTextures(housePrefab, housePath);
-                    Debug.Log("[Strange Theory] House prefab check: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture, using extracted texture files: " + houseUsesExtracted + ".");
-                    if (houseTotalMaterials > 0 && (houseTexturedMaterials * 2 < houseTotalMaterials || !houseUsesExtracted))
+                    string houseRefreshReason;
+                    bool houseNeedsRefresh = HouseNeedsTextureRefresh(housePrefab, housePath, out houseRefreshReason);
+                    Debug.Log("[Strange Theory] House prefab check: " + houseTexturedMaterials + "/" + houseTotalMaterials +
+                              " materials have a base texture; needs refresh: " + houseNeedsRefresh +
+                              (string.IsNullOrEmpty(houseRefreshReason) ? "." : " (" + houseRefreshReason + ")."));
+                    if (houseNeedsRefresh)
                     {
-                        Debug.LogWarning("[Strange Theory] House textures need a refresh (textured " + houseTexturedMaterials + "/" + houseTotalMaterials + ", using extracted texture files: " + houseUsesExtracted + ", expected roughly 67/104 textured) — forcing a clean reimport of " + housePath + " (this can take a few minutes)...");
-                        AssetDatabase.ImportAsset(housePath, ImportAssetOptions.ForceUpdate);
+                        Debug.LogWarning("[Strange Theory] Forcing a clean house reimport: " + houseRefreshReason +
+                                         " This takes a few minutes once, then future builds are fast.");
+                        AssetDatabase.ImportAsset(housePath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
                         housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
                         if (housePrefab != null)
                         {
                             CountMaterialTextures(housePrefab, out houseTotalMaterials, out houseTexturedMaterials, houseMissingAtImport);
-                            Debug.Log("[Strange Theory] House prefab check after reimport: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture.");
+                            string afterReason;
+                            bool stillNeedsRefresh = HouseNeedsTextureRefresh(housePrefab, housePath, out afterReason);
+                            Debug.Log("[Strange Theory] House prefab check after reimport: " + houseTexturedMaterials + "/" + houseTotalMaterials +
+                                      " materials have a base texture; still needs refresh: " + stillNeedsRefresh +
+                                      (string.IsNullOrEmpty(afterReason) ? "." : " (" + afterReason + ")."));
                         }
                     }
                 }
@@ -239,9 +247,10 @@ namespace StrangeTheory.EditorTools
                 ComputeSpawnPoints(house, houseBounds, out playerSpawn, out playerLookTarget, out npcPosition);
 
                 GameObject alice = CreateNpc(alicePrefab, npcPosition, playerSpawn, controllerPath, aliceAvatar);
+                string aliceRepairSummary = RepairAliceMaterials(alice, alicePath);
                 GameObject player = CreatePlayer(playerSpawn, playerLookTarget);
 
-                string textureSummary = AuditTextures(house, alice);
+                string textureSummary = AuditTextures(house, alice) + " Alice repair: " + aliceRepairSummary + ".";
 
                 EditorUtility.DisplayProgressBar("Strange Theory", "6/7 Saving Assets/Scenes/MainScene.unity...", 0.85f);
                 EnsureFolder(ScenesFolder);
@@ -1011,6 +1020,365 @@ namespace StrangeTheory.EditorTools
             }
         }
 
+        /// <summary>
+        /// Last-resort Alice repair that runs on the instantiated scene copy.
+        /// The FBX importer sometimes leaves her materials white (external
+        /// texture paths inside the FBX point at the original author's
+        /// machine), so for every renderer slot with a matching
+        /// "&lt;Material&gt;_Diffuse" texture we assign a persistent repaired
+        /// Standard material under Materials/Alice and put it on the scene
+        /// instance. This survives saving the scene even if a later FBX
+        /// reimport drops the texture links again.
+        /// </summary>
+        private static string RepairAliceMaterials(GameObject alice, string alicePath)
+        {
+            int repairedSlots = 0;
+            int missingSlots = 0;
+            int totalSlots = 0;
+
+            try
+            {
+                if (alice == null || string.IsNullOrEmpty(alicePath))
+                {
+                    return "skipped";
+                }
+
+                string modelDir = Path.GetDirectoryName(alicePath).Replace('\\', '/');
+                string characterRoot = Path.GetDirectoryName(Path.GetDirectoryName(modelDir)).Replace('\\', '/');
+
+                Dictionary<string, string> diffusePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> normalPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                string[] folders = { characterRoot + "/textures", modelDir + "/textures" };
+
+                foreach (string folder in folders)
+                {
+                    string folderAbs = ToAbsoluteAssetPath(folder);
+                    if (!Directory.Exists(folderAbs))
+                    {
+                        continue;
+                    }
+
+                    foreach (string filePath in Directory.GetFiles(folderAbs))
+                    {
+                        string extension = Path.GetExtension(filePath);
+                        bool isTexture =
+                            extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+                            extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                            extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                            extension.Equals(".tga", StringComparison.OrdinalIgnoreCase);
+                        if (!isTexture)
+                        {
+                            continue;
+                        }
+
+                        string baseName = Path.GetFileNameWithoutExtension(filePath);
+                        string assetPath = folder + "/" + Path.GetFileName(filePath);
+                        if (baseName.EndsWith("_Diffuse", StringComparison.OrdinalIgnoreCase) ||
+                            baseName.EndsWith("_BaseColor", StringComparison.OrdinalIgnoreCase))
+                        {
+                            diffusePaths[baseName] = assetPath;
+                        }
+                        else if (baseName.EndsWith("_Normal", StringComparison.OrdinalIgnoreCase))
+                        {
+                            normalPaths[baseName] = assetPath;
+                        }
+                    }
+                }
+
+                Shader standardShader = Shader.Find("Standard");
+                if (standardShader == null)
+                {
+                    Debug.LogWarning("[Strange Theory] Alice repair skipped: Standard shader not found.");
+                    return "no Standard shader";
+                }
+
+                EnsureFolder("Assets/StrangeTheory/Materials/Alice");
+                Dictionary<string, Material> repairedByMaterialName = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (Renderer renderer in alice.GetComponentsInChildren<Renderer>(true))
+                {
+                    Material[] sourceMaterials = renderer.sharedMaterials;
+                    if (sourceMaterials == null || sourceMaterials.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    Material[] newMaterials = new Material[sourceMaterials.Length];
+                    bool changed = false;
+
+                    for (int i = 0; i < sourceMaterials.Length; i++)
+                    {
+                        totalSlots++;
+                        Material sourceMaterial = sourceMaterials[i];
+                        if (sourceMaterial == null)
+                        {
+                            newMaterials[i] = null;
+                            missingSlots++;
+                            continue;
+                        }
+
+                        string materialName = CleanMaterialName(sourceMaterial.name);
+                        string diffusePath;
+                        bool foundDiffuse =
+                            TryFindTexturePath(diffusePaths, materialName, "_Diffuse", out diffusePath) ||
+                            TryFindTexturePath(diffusePaths, materialName, "_BaseColor", out diffusePath);
+                        if (!foundDiffuse)
+                        {
+                            newMaterials[i] = sourceMaterial;
+                            missingSlots++;
+                            continue;
+                        }
+
+                        Texture2D diffuse = LoadTexture2DAtAssetPath(diffusePath);
+                        if (diffuse == null)
+                        {
+                            newMaterials[i] = sourceMaterial;
+                            missingSlots++;
+                            continue;
+                        }
+
+                        Texture2D normal = null;
+                        string normalPath;
+                        if (normalPaths.TryGetValue(materialName + "_Normal", out normalPath))
+                        {
+                            normal = LoadTexture2DAtAssetPath(normalPath);
+                        }
+
+                        Material repairedMaterial;
+                        bool alreadyRepaired = repairedByMaterialName.TryGetValue(materialName, out repairedMaterial);
+                        if (!alreadyRepaired)
+                        {
+                            string assetPath = "Assets/StrangeTheory/Materials/Alice/" + SanitizeMaterialFileName(materialName) + ".mat";
+                            repairedMaterial = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+                            if (repairedMaterial == null)
+                            {
+                                repairedMaterial = new Material(standardShader);
+                                repairedMaterial.name = materialName;
+                                AssetDatabase.CreateAsset(repairedMaterial, assetPath);
+                            }
+
+                            ApplyAliceTextureRepair(repairedMaterial, diffuse, normal, materialName, standardShader);
+                            repairedByMaterialName[materialName] = repairedMaterial;
+                        }
+
+                        newMaterials[i] = repairedMaterial;
+                        repairedSlots++;
+                        if (repairedMaterial != sourceMaterial)
+                        {
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        renderer.sharedMaterials = newMaterials;
+                    }
+                }
+
+                if (repairedSlots > 0)
+                {
+                    AssetDatabase.SaveAssets();
+                }
+
+                Debug.Log("[Strange Theory] Alice texture repair: " + repairedSlots + "/" + totalSlots +
+                          " material slots now use diffuse textures (" + missingSlots + " without a matching diffuse).");
+                return repairedSlots + "/" + totalSlots + " textured";
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Alice texture repair failed: " + exception.Message);
+                return "failed: " + exception.Message;
+            }
+        }
+
+        private static void ApplyAliceTextureRepair(Material repairedMaterial, Texture2D diffuse, Texture2D normal, string materialName, Shader standardShader)
+        {
+            if (repairedMaterial == null)
+            {
+                return;
+            }
+
+            if (standardShader != null && repairedMaterial.shader != standardShader)
+            {
+                repairedMaterial.shader = standardShader;
+            }
+            repairedMaterial.name = materialName;
+
+            bool cutout =
+                materialName.IndexOf("Transparency", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                materialName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                materialName.IndexOf("Eyelash", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (repairedMaterial.HasProperty("_Mode"))
+            {
+                repairedMaterial.SetFloat("_Mode", cutout ? 1f : 0f);
+            }
+            repairedMaterial.DisableKeyword("_ALPHABLEND_ON");
+            repairedMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+
+            if (cutout)
+            {
+                repairedMaterial.EnableKeyword("_ALPHATEST_ON");
+                if (repairedMaterial.HasProperty("_Cutoff"))
+                {
+                    repairedMaterial.SetFloat("_Cutoff", 0.35f);
+                }
+                if (repairedMaterial.HasProperty("_SrcBlend"))
+                {
+                    repairedMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+                }
+                if (repairedMaterial.HasProperty("_DstBlend"))
+                {
+                    repairedMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+                }
+                if (repairedMaterial.HasProperty("_ZWrite"))
+                {
+                    repairedMaterial.SetFloat("_ZWrite", 1f);
+                }
+                repairedMaterial.renderQueue = 2450;
+            }
+            else
+            {
+                repairedMaterial.DisableKeyword("_ALPHATEST_ON");
+                if (repairedMaterial.HasProperty("_SrcBlend"))
+                {
+                    repairedMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+                }
+                if (repairedMaterial.HasProperty("_DstBlend"))
+                {
+                    repairedMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+                }
+                if (repairedMaterial.HasProperty("_ZWrite"))
+                {
+                    repairedMaterial.SetFloat("_ZWrite", 1f);
+                }
+                repairedMaterial.renderQueue = 2000;
+            }
+
+            if (repairedMaterial.HasProperty("_MainTex"))
+            {
+                repairedMaterial.SetTexture("_MainTex", diffuse);
+            }
+            if (repairedMaterial.HasProperty("_BaseMap"))
+            {
+                repairedMaterial.SetTexture("_BaseMap", diffuse);
+            }
+            repairedMaterial.color = Color.white;
+
+            if (repairedMaterial.HasProperty("_BumpMap"))
+            {
+                repairedMaterial.SetTexture("_BumpMap", normal);
+            }
+            if (normal != null)
+            {
+                repairedMaterial.EnableKeyword("_NORMALMAP");
+                if (repairedMaterial.HasProperty("_BumpScale"))
+                {
+                    repairedMaterial.SetFloat("_BumpScale", 1f);
+                }
+            }
+            else
+            {
+                repairedMaterial.DisableKeyword("_NORMALMAP");
+            }
+
+            if (repairedMaterial.HasProperty("_MetallicGlossMap"))
+            {
+                repairedMaterial.SetTexture("_MetallicGlossMap", null);
+            }
+            if (repairedMaterial.HasProperty("_Metallic"))
+            {
+                repairedMaterial.SetFloat("_Metallic", 0f);
+            }
+            if (repairedMaterial.HasProperty("_Glossiness"))
+            {
+                repairedMaterial.SetFloat("_Glossiness", 0.55f);
+            }
+            if (repairedMaterial.HasProperty("_Smoothness"))
+            {
+                repairedMaterial.SetFloat("_Smoothness", 0.55f);
+            }
+            if (cutout && repairedMaterial.HasProperty("_Cull"))
+            {
+                repairedMaterial.SetInt("_Cull", 0);
+            }
+
+            EditorUtility.SetDirty(repairedMaterial);
+        }
+
+        private static Texture2D LoadTexture2DAtAssetPath(string assetPath)
+        {
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (texture == null)
+            {
+                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            }
+            return texture;
+        }
+
+        private static bool TryFindTexturePath(Dictionary<string, string> pathsByBaseName, string materialName, string suffix, out string path)
+        {
+            if (pathsByBaseName.TryGetValue(materialName + suffix, out path))
+            {
+                return true;
+            }
+
+            string bestKey = null;
+            foreach (KeyValuePair<string, string> entry in pathsByBaseName)
+            {
+                if (entry.Key.StartsWith(materialName, StringComparison.OrdinalIgnoreCase) &&
+                    entry.Key.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) &&
+                    (bestKey == null || entry.Key.Length < bestKey.Length))
+                {
+                    bestKey = entry.Key;
+                }
+            }
+
+            if (bestKey != null)
+            {
+                path = pathsByBaseName[bestKey];
+                return true;
+            }
+
+            path = null;
+            return false;
+        }
+
+        private static string CleanMaterialName(string materialName)
+        {
+            if (string.IsNullOrEmpty(materialName))
+            {
+                return "";
+            }
+
+            const string instanceSuffix = " (Instance)";
+            if (materialName.EndsWith(instanceSuffix, StringComparison.Ordinal))
+            {
+                materialName = materialName.Substring(0, materialName.Length - instanceSuffix.Length);
+            }
+            return materialName.Trim();
+        }
+
+        private static string SanitizeMaterialFileName(string materialName)
+        {
+            if (string.IsNullOrEmpty(materialName))
+            {
+                return "Material";
+            }
+
+            char[] chars = materialName.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                char c = chars[i];
+                if (!char.IsLetterOrDigit(c) && c != '_' && c != '-')
+                {
+                    chars[i] = '_';
+                }
+            }
+            return new string(chars);
+        }
+
         // ------------------------------------------------------------------
         // Animator controller (Idle default + every clip found as a state)
         // ------------------------------------------------------------------
@@ -1492,6 +1860,109 @@ namespace StrangeTheory.EditorTools
                         return true;
                     }
                 }
+            }
+
+            return false;
+        }
+
+        private static bool HouseNeedsTextureRefresh(GameObject housePrefab, string housePath, out string reason)
+        {
+            reason = null;
+            if (housePrefab == null)
+            {
+                reason = "house prefab is missing";
+                return true;
+            }
+
+            string glbDir = Path.GetDirectoryName(housePath).Replace('\\', '/');
+            string extractedDir = Path.GetDirectoryName(glbDir).Replace('\\', '/') + "/ExtractedTextures";
+            bool extractedDirExists = Directory.Exists(ToAbsoluteAssetPath(extractedDir));
+
+            HashSet<Material> seen = new HashSet<Material>();
+            int total = 0;
+            int textured = 0;
+            int extracted = 0;
+
+            foreach (Renderer renderer in housePrefab.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null || !seen.Add(material))
+                    {
+                        continue;
+                    }
+
+                    total++;
+                    Texture texture = null;
+                    if (material.HasProperty("_MainTex"))
+                    {
+                        texture = material.GetTexture("_MainTex");
+                    }
+                    if (texture == null && material.HasProperty("_BaseMap"))
+                    {
+                        texture = material.GetTexture("_BaseMap");
+                    }
+
+                    if (texture != null)
+                    {
+                        textured++;
+                        string texturePath = AssetDatabase.GetAssetPath(texture).Replace('\\', '/');
+                        if (extractedDirExists && texturePath.StartsWith(extractedDir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            extracted++;
+                        }
+                    }
+
+                    string materialName = material.name ?? "";
+                    bool isTreeMaterial = materialName.StartsWith("TC_Grass_Method", StringComparison.OrdinalIgnoreCase);
+                    if (isTreeMaterial)
+                    {
+                        if (texture == null)
+                        {
+                            reason = "tree material " + materialName + " has no texture";
+                            return true;
+                        }
+
+                        Color color = material.color;
+                        if (color.r > 0.95f && color.g > 0.95f && color.b > 0.95f)
+                        {
+                            reason = "tree material " + materialName + " has no baked vertex-colour tint";
+                            return true;
+                        }
+
+                        if (material.HasProperty("_Mode") && Mathf.Abs(material.GetFloat("_Mode") - 1f) > 0.01f)
+                        {
+                            reason = "tree material " + materialName + " is not in Cutout mode (_Mode != 1)";
+                            return true;
+                        }
+
+                        if (material.renderQueue != 2450)
+                        {
+                            reason = "tree material " + materialName + " render queue is " + material.renderQueue + " (expected 2450)";
+                            return true;
+                        }
+                    }
+
+                    if (materialName.IndexOf("Glass", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        material.HasProperty("_Mode") &&
+                        Mathf.Abs(material.GetFloat("_Mode") - 2f) > 0.01f)
+                    {
+                        reason = "glass material " + materialName + " is not in Fade/blend mode (_Mode != 2)";
+                        return true;
+                    }
+                }
+            }
+
+            if (total > 0 && textured * 2 < total)
+            {
+                reason = "only " + textured + "/" + total + " materials have textures";
+                return true;
+            }
+
+            if (extractedDirExists && textured > 0 && extracted < (int)(textured * 0.8f))
+            {
+                reason = "only " + extracted + "/" + textured + " textured materials use extracted texture files";
+                return true;
             }
 
             return false;
