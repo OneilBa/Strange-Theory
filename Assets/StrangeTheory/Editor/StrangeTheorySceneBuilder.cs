@@ -1048,6 +1048,8 @@ namespace StrangeTheory.EditorTools
 
                 Dictionary<string, string> diffusePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 Dictionary<string, string> normalPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> opacityPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, Texture2D> combinedByMaterialName = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
                 string[] folders = { characterRoot + "/textures", modelDir + "/textures" };
 
                 foreach (string folder in folders)
@@ -1081,6 +1083,10 @@ namespace StrangeTheory.EditorTools
                         else if (baseName.EndsWith("_Normal", StringComparison.OrdinalIgnoreCase))
                         {
                             normalPaths[baseName] = assetPath;
+                        }
+                        else if (baseName.EndsWith("_Opacity", StringComparison.OrdinalIgnoreCase))
+                        {
+                            opacityPaths[baseName] = assetPath;
                         }
                     }
                 }
@@ -1118,19 +1124,20 @@ namespace StrangeTheory.EditorTools
                         }
 
                         string materialName = CleanMaterialName(sourceMaterial.name);
+                        bool isCorneaMaterial = materialName.IndexOf("Cornea", StringComparison.OrdinalIgnoreCase) >= 0;
                         string diffusePath;
                         bool foundDiffuse =
                             TryFindTexturePath(diffusePaths, materialName, "_Diffuse", out diffusePath) ||
                             TryFindTexturePath(diffusePaths, materialName, "_BaseColor", out diffusePath);
-                        if (!foundDiffuse)
+                        if (!foundDiffuse && !isCorneaMaterial)
                         {
                             newMaterials[i] = sourceMaterial;
                             missingSlots++;
                             continue;
                         }
 
-                        Texture2D diffuse = LoadTexture2DAtAssetPath(diffusePath);
-                        if (diffuse == null)
+                        Texture2D diffuse = foundDiffuse ? LoadTexture2DAtAssetPath(diffusePath) : null;
+                        if (diffuse == null && !isCorneaMaterial)
                         {
                             newMaterials[i] = sourceMaterial;
                             missingSlots++;
@@ -1142,6 +1149,27 @@ namespace StrangeTheory.EditorTools
                         if (normalPaths.TryGetValue(materialName + "_Normal", out normalPath))
                         {
                             normal = LoadTexture2DAtAssetPath(normalPath);
+                        }
+
+                        // Eyelashes: the diffuse JPEG is a solid colour and the
+                        // strand alpha lives in a separate *_Opacity map.
+                        // Combine them into one RGBA texture, otherwise Unity
+                        // renders solid dark cards around the eyes.
+                        bool isEyelashMaterial = materialName.IndexOf("Eyelash", StringComparison.OrdinalIgnoreCase) >= 0;
+                        string opacityPath;
+                        if (isEyelashMaterial && diffuse != null &&
+                            opacityPaths.TryGetValue(materialName + "_Opacity", out opacityPath))
+                        {
+                            Texture2D combinedDiffuse;
+                            if (!combinedByMaterialName.TryGetValue(materialName, out combinedDiffuse))
+                            {
+                                combinedDiffuse = GetOrCreateCombinedDiffuseOpacityTexture(materialName, diffusePath, opacityPath);
+                                combinedByMaterialName[materialName] = combinedDiffuse;
+                            }
+                            if (combinedDiffuse != null)
+                            {
+                                diffuse = combinedDiffuse;
+                            }
                         }
 
                         Material repairedMaterial;
@@ -1204,19 +1232,46 @@ namespace StrangeTheory.EditorTools
             }
             repairedMaterial.name = materialName;
 
-            bool cutout =
-                materialName.IndexOf("Transparency", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                materialName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                materialName.IndexOf("Eyelash", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isCornea = materialName.IndexOf("Cornea", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isEyeOcclusion = materialName.IndexOf("Eye_Occlusion", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isEyeBall = !isCornea && !isEyeOcclusion &&
+                             (materialName.IndexOf("Std_Eye_L", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                              materialName.IndexOf("Std_Eye_R", StringComparison.OrdinalIgnoreCase) >= 0);
+            bool isEyelash = materialName.IndexOf("Eyelash", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            bool cutout = !isCornea &&
+                          (materialName.IndexOf("Transparency", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                           materialName.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                           isEyelash);
 
             if (repairedMaterial.HasProperty("_Mode"))
             {
-                repairedMaterial.SetFloat("_Mode", cutout ? 1f : 0f);
+                // 0=Opaque, 1=Cutout, 2=Fade. The cornea is a transparent
+                // shell over the eyeball, so Fade (not opaque, not cutout).
+                repairedMaterial.SetFloat("_Mode", isCornea ? 2f : cutout ? 1f : 0f);
             }
+            repairedMaterial.DisableKeyword("_ALPHATEST_ON");
             repairedMaterial.DisableKeyword("_ALPHABLEND_ON");
             repairedMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
 
-            if (cutout)
+            if (isCornea)
+            {
+                repairedMaterial.EnableKeyword("_ALPHABLEND_ON");
+                if (repairedMaterial.HasProperty("_SrcBlend"))
+                {
+                    repairedMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                }
+                if (repairedMaterial.HasProperty("_DstBlend"))
+                {
+                    repairedMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                }
+                if (repairedMaterial.HasProperty("_ZWrite"))
+                {
+                    repairedMaterial.SetFloat("_ZWrite", 0f);
+                }
+                repairedMaterial.renderQueue = 3000; // Transparent
+            }
+            else if (cutout)
             {
                 repairedMaterial.EnableKeyword("_ALPHATEST_ON");
                 if (repairedMaterial.HasProperty("_Cutoff"))
@@ -1239,7 +1294,6 @@ namespace StrangeTheory.EditorTools
             }
             else
             {
-                repairedMaterial.DisableKeyword("_ALPHATEST_ON");
                 if (repairedMaterial.HasProperty("_SrcBlend"))
                 {
                     repairedMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
@@ -1255,26 +1309,32 @@ namespace StrangeTheory.EditorTools
                 repairedMaterial.renderQueue = 2000;
             }
 
+            // The cornea diffuse is the same full-eye image used by the
+            // eyeball itself. Putting it on the transparent cornea shell
+            // draws a second, misaligned eyeball in front of the real one.
+            // The shell only needs a faint clearcoat-like tint.
+            Texture2D mainTexture = isCornea ? null : diffuse;
             if (repairedMaterial.HasProperty("_MainTex"))
             {
-                repairedMaterial.SetTexture("_MainTex", diffuse);
+                repairedMaterial.SetTexture("_MainTex", mainTexture);
             }
             if (repairedMaterial.HasProperty("_BaseMap"))
             {
-                repairedMaterial.SetTexture("_BaseMap", diffuse);
+                repairedMaterial.SetTexture("_BaseMap", mainTexture);
             }
-            repairedMaterial.color = Color.white;
+            repairedMaterial.color = isCornea ? new Color(1f, 1f, 1f, 0.10f) : Color.white;
 
+            Texture2D effectiveNormal = (isCornea || isEyelash) ? null : normal;
             if (repairedMaterial.HasProperty("_BumpMap"))
             {
-                repairedMaterial.SetTexture("_BumpMap", normal);
+                repairedMaterial.SetTexture("_BumpMap", effectiveNormal);
             }
-            if (normal != null)
+            if (effectiveNormal != null)
             {
                 repairedMaterial.EnableKeyword("_NORMALMAP");
                 if (repairedMaterial.HasProperty("_BumpScale"))
                 {
-                    repairedMaterial.SetFloat("_BumpScale", 1f);
+                    repairedMaterial.SetFloat("_BumpScale", isEyeBall ? 0.25f : 1f);
                 }
             }
             else
@@ -1290,20 +1350,122 @@ namespace StrangeTheory.EditorTools
             {
                 repairedMaterial.SetFloat("_Metallic", 0f);
             }
+
+            float glossiness = isCornea ? 1f : isEyeBall ? 0.85f : isEyelash ? 0.25f : 0.55f;
             if (repairedMaterial.HasProperty("_Glossiness"))
             {
-                repairedMaterial.SetFloat("_Glossiness", 0.55f);
+                repairedMaterial.SetFloat("_Glossiness", glossiness);
             }
             if (repairedMaterial.HasProperty("_Smoothness"))
             {
-                repairedMaterial.SetFloat("_Smoothness", 0.55f);
+                repairedMaterial.SetFloat("_Smoothness", glossiness);
             }
-            if (cutout && repairedMaterial.HasProperty("_Cull"))
+            if ((isCornea || isEyeBall) && repairedMaterial.HasProperty("_SpecularColor"))
+            {
+                repairedMaterial.SetColor("_SpecularColor", Color.white);
+            }
+            if ((cutout || isCornea) && repairedMaterial.HasProperty("_Cull"))
             {
                 repairedMaterial.SetInt("_Cull", 0);
             }
 
             EditorUtility.SetDirty(repairedMaterial);
+        }
+
+        private static Texture2D GetOrCreateCombinedDiffuseOpacityTexture(string materialName, string diffuseAssetPath, string opacityAssetPath)
+        {
+            string texturesFolder = "Assets/StrangeTheory/Materials/Alice/Textures";
+            EnsureFolder(texturesFolder);
+            string assetPath = texturesFolder + "/" + SanitizeMaterialFileName(materialName) + "_DiffuseAlpha_v2.asset";
+
+            Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            Texture2D diffuseTexture = LoadImageTextureFromAssetPath(diffuseAssetPath);
+            Texture2D opacityTexture = LoadImageTextureFromAssetPath(opacityAssetPath);
+            if (diffuseTexture == null || opacityTexture == null)
+            {
+                if (diffuseTexture != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(diffuseTexture);
+                }
+                if (opacityTexture != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(opacityTexture);
+                }
+                Debug.LogWarning("[Strange Theory] Could not load diffuse/opacity images while combining alpha for " + materialName + ".");
+                return null;
+            }
+
+            try
+            {
+                Color[] diffusePixels = diffuseTexture.GetPixels();
+                Color[] opacityPixels = opacityTexture.GetPixels();
+                int width = diffuseTexture.width;
+                int height = diffuseTexture.height;
+                Color[] combinedPixels = new Color[width * height];
+
+                for (int y = 0; y < height; y++)
+                {
+                    int opacityY = Mathf.Min(opacityTexture.height - 1, y * opacityTexture.height / Mathf.Max(1, height));
+                    for (int x = 0; x < width; x++)
+                    {
+                        int opacityX = Mathf.Min(opacityTexture.width - 1, x * opacityTexture.width / Mathf.Max(1, width));
+                        Color diffusePixel = diffusePixels[y * width + x];
+                        Color opacityPixel = opacityPixels[opacityY * opacityTexture.width + opacityX];
+                        float alpha = Mathf.Clamp01((opacityPixel.r + opacityPixel.g + opacityPixel.b) / 3f);
+                        combinedPixels[y * width + x] = new Color(diffusePixel.r, diffusePixel.g, diffusePixel.b, alpha);
+                    }
+                }
+
+                Texture2D combined = new Texture2D(width, height, TextureFormat.RGBA32, true);
+                combined.name = materialName + "_DiffuseAlpha";
+                combined.wrapMode = TextureWrapMode.Repeat;
+                combined.filterMode = FilterMode.Bilinear;
+                combined.SetPixels(combinedPixels);
+                combined.Apply(false, false);
+                AssetDatabase.CreateAsset(combined, assetPath);
+                EditorUtility.SetDirty(combined);
+                Debug.Log("[Strange Theory] Created combined diffuse+opacity texture for " + materialName + " at " + assetPath + ".");
+                return combined;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not combine diffuse+opacity for " + materialName + ": " + exception.Message);
+                return null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(diffuseTexture);
+                UnityEngine.Object.DestroyImmediate(opacityTexture);
+            }
+        }
+
+        private static Texture2D LoadImageTextureFromAssetPath(string assetPath)
+        {
+            try
+            {
+                string absolutePath = ToAbsoluteAssetPath(assetPath);
+                if (!File.Exists(absolutePath))
+                {
+                    return null;
+                }
+
+                Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+                if (!texture.LoadImage(File.ReadAllBytes(absolutePath)))
+                {
+                    UnityEngine.Object.DestroyImmediate(texture);
+                    return null;
+                }
+                return texture;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private static Texture2D LoadTexture2DAtAssetPath(string assetPath)

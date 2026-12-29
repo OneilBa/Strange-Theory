@@ -49,7 +49,10 @@ the generated scene, your models/scripts are untouched).
   Her textures are handled for you: the builder copies her texture files next to `Alice.fbx`
   (where the FBX importer looks for them) — including `.jpg` copies of the `.jpeg` files, because
   her FBX references textures as `.jpg` — sets `*_Normal` files to NormalMap import type, and
-  assigns any still-missing diffuse textures by material name.
+  assigns any still-missing diffuse textures by material name. Her eyes get special handling:
+  the cornea is a faint transparent shell over the eyeball (not a second opaque eyeball), and
+  the eyelash colour/opacity maps are combined into one alpha texture so the lashes render as
+  strands instead of solid cards.
 - **House textures** — the `.glb`'s 106 embedded images are also extracted as real texture files
   in `HouseFurniture/ExtractedTextures/` (with a `textures.json` role manifest) and imported with
   correct sRGB/NormalMap settings; the tree/foliage vertex-color tint is baked into their
