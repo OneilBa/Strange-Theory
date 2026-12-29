@@ -1,0 +1,1180 @@
+Using pre-set license
+Built from '2022.1/staging' branch; Version is '2022.1.24f1 (709dddfb713f) revision 7380445'; Using compiler version '192829333'; Build Type 'Release'
+OS: 'Windows 10  (10.0.19044) 64bit Enterprise' Language: 'en' Physical Memory: 10115 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1, IsPro: 1
+
+COMMAND LINE ARGUMENTS:
+D:\Unity 2022\Unity 2022.1.24f1\Editor\Unity.exe
+-adb2
+-batchMode
+-noUpm
+-name
+AssetImportWorker0
+-projectPath
+C:/Users/Lenovo/Desktop/Strange-Theory
+-logFile
+Logs/AssetImportWorker0.log
+-srvPort
+59727
+Successfully changed project path to: C:/Users/Lenovo/Desktop/Strange-Theory
+C:/Users/Lenovo/Desktop/Strange-Theory
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Refreshing native plugins compatible for Editor in 6.28 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 2022.1.24f1 (709dddfb713f)
+[Subsystems] Discovering subsystems at path D:/Unity 2022/Unity 2022.1.24f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Lenovo/Desktop/Strange-Theory/Assets
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon(TM) Vega 3 Graphics (ID=0x15d8)
+    Vendor:   ATI
+    VRAM:     5057 MB
+    Driver:   31.0.21902.5
+Initialize mono
+Mono path[0] = 'D:/Unity 2022/Unity 2022.1.24f1/Editor/Data/Managed'
+Mono path[1] = 'D:/Unity 2022/Unity 2022.1.24f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/Unity 2022/Unity 2022.1.24f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56972
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/Unity 2022/Unity 2022.1.24f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.007945 seconds.
+Native extension for WindowsStandalone target not found
+Refreshing native plugins compatible for Editor in 7.06 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Mono: successfully reloaded assembly
+- Completed reload, in  1.721 seconds
+Domain Reload Profiling:
+	ReloadAssembly (1722ms)
+		BeginReloadAssembly (497ms)
+			ExecutionOrderSort (0ms)
+			DisableScriptedObjects (0ms)
+			BackupInstance (0ms)
+			ReleaseScriptingObjects (0ms)
+			CreateAndSetChildDomain (1ms)
+		EndReloadAssembly (974ms)
+			LoadAssemblies (497ms)
+			RebuildTransferFunctionScriptingTraits (0ms)
+			SetupTypeCache (320ms)
+				TypeCache.Initialize (318ms)
+					TypeCache.ScanAssembly (315ms)
+				ResolveRequiredComponents (2ms)
+			ReleaseScriptCaches (0ms)
+			RebuildScriptCaches (80ms)
+			SetupLoadedEditorAssemblies (474ms)
+				LogAssemblyErrors (0ms)
+				InitializePlatformSupportModulesInManaged (14ms)
+				SetLoadedEditorAssemblies (8ms)
+				RefreshPlugins (7ms)
+				BeforeProcessingInitializeOnLoad (3ms)
+				ProcessInitializeOnLoadAttributes (334ms)
+				ProcessInitializeOnLoadMethodAttributes (107ms)
+				AfterProcessingInitializeOnLoad (0ms)
+				EditorAssembliesLoaded (0ms)
+			ExecutionOrderSort2 (0ms)
+			AwakeInstancesAfterBackupRestoration (0ms)
+Platform modules already initialized, skipping
+Registering precompiled user dll's ...
+Registered in 0.000000 seconds.
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Mono: successfully reloaded assembly
+- Completed reload, in  1.504 seconds
+Domain Reload Profiling:
+	ReloadAssembly (1506ms)
+		BeginReloadAssembly (403ms)
+			ExecutionOrderSort (0ms)
+			DisableScriptedObjects (12ms)
+			BackupInstance (0ms)
+			ReleaseScriptingObjects (0ms)
+			CreateAndSetChildDomain (40ms)
+		EndReloadAssembly (957ms)
+			LoadAssemblies (265ms)
+			RebuildTransferFunctionScriptingTraits (0ms)
+			SetupTypeCache (266ms)
+				TypeCache.Initialize (265ms)
+					TypeCache.ScanAssembly (262ms)
+				ResolveRequiredComponents (1ms)
+			ReleaseScriptCaches (0ms)
+			RebuildScriptCaches (58ms)
+			SetupLoadedEditorAssemblies (416ms)
+				LogAssemblyErrors (0ms)
+				InitializePlatformSupportModulesInManaged (27ms)
+				SetLoadedEditorAssemblies (7ms)
+				RefreshPlugins (0ms)
+				BeforeProcessingInitializeOnLoad (38ms)
+				ProcessInitializeOnLoadAttributes (295ms)
+				ProcessInitializeOnLoadMethodAttributes (41ms)
+				AfterProcessingInitializeOnLoad (7ms)
+				EditorAssembliesLoaded (1ms)
+			ExecutionOrderSort2 (0ms)
+			AwakeInstancesAfterBackupRestoration (15ms)
+Platform modules already initialized, skipping
+========================================================================
+Worker process is ready to serve import requests
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.35 seconds
+Refreshing native plugins compatible for Editor in 0.09 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Unloading 10 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3 unused Assets / (58.2 KB). Loaded Objects now: 482.
+Memory consumption went from 37.4 MB to 37.4 MB.
+Total: 6.495900 ms (FindLiveObjects: 0.078900 ms CreateObjectMapping: 0.012900 ms MarkObjects: 6.302700 ms  DeleteObjects: 0.099200 ms)
+
+AssetImportParameters requested are different than current active one (requested -> active):
+  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
+  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
+  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
+  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
+  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
+  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
+  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
+  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+========================================================================
+Received Import Request.
+  Time since last request: 34782.473189 seconds.
+  path: Assets/SourceAssets
+  artifactKey: Guid(2edfcba42357e504698d2a12cbe6d723) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets using Guid(2edfcba42357e504698d2a12cbe6d723) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '405c80bfa83653b3ac476977462009fe') in 0.017889 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.013148 seconds.
+  path: Assets/SourceAssets/Character Model
+  artifactKey: Guid(3481b87567d818748b4e3137779a8260) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model using Guid(3481b87567d818748b4e3137779a8260) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd2d2ff9bcd5ddc6824a0d06bb99edc23') in 0.021117 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 3.243392 seconds.
+  path: Assets/SourceAssets/Character Model/source
+  artifactKey: Guid(7941cf0af067b264aaeff117ebdbc50c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/source using Guid(7941cf0af067b264aaeff117ebdbc50c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3a6178e85f8df90260cb1bee035f97de') in 0.024647 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 1.005020 seconds.
+  path: Assets/SourceAssets/Character Model/source/model/Alice.fbx
+  artifactKey: Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/source/model/Alice.fbx using Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f0d031782afc363ee8d02f58707ab4f5') in 3.280764 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000034 seconds.
+  path: Assets/SourceAssets/Character Model/source/model
+  artifactKey: Guid(d57a6f89743c4cb4295cf2ce84c2132e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/source/model using Guid(d57a6f89743c4cb4295cf2ce84c2132e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '50dce0561727ec8a01470cac752b24b4') in 0.016145 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 149.689175 seconds.
+  path: Assets/SourceAssets/Character Model/source/model/Alice.fbx
+  artifactKey: Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/source/model/Alice.fbx using Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '759f1322efc55d5332d0b044ef898fc9') in 0.760959 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 333.171659 seconds.
+  path: Assets/Materials
+  artifactKey: Guid(3c4181dac67974f4cbbbb00bcc132b2e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials using Guid(3c4181dac67974f4cbbbb00bcc132b2e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ee57c1ea2950bafc1722728289b9d8d6') in 0.020445 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 15.486819 seconds.
+  path: Assets/Materials/Alice
+  artifactKey: Guid(b631f9aa9ae9b584eb6625446ff0e66a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice using Guid(b631f9aa9ae9b584eb6625446ff0e66a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '04338b55b949bcbc1cfcc6135aa006ee') in 0.007817 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 65.293651 seconds.
+  path: Assets/SourceAssets/Character Model/source/model/Alice.fbx
+  artifactKey: Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/source/model/Alice.fbx using Guid(a67a7e8c0f90a6d468a0ca5fda334798) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1e8dfc9c285b27be3430f30ded5c4d50') in 0.580914 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 29.661322 seconds.
+  path: Assets/Materials/Alice/Canvas_shoes.mat
+  artifactKey: Guid(33dc3135535a20c4892cbea50b53923c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Canvas_shoes.mat using Guid(33dc3135535a20c4892cbea50b53923c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6d2435919858bfb930ce0cb6fc5fe568') in 0.046332 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000063 seconds.
+  path: Assets/Materials/Alice/Material_001.mat
+  artifactKey: Guid(29e09c84b2a6d304c8e09dcdd706e82f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Material_001.mat using Guid(29e09c84b2a6d304c8e09dcdd706e82f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '44d2b49c3d10f7b1bf82e5441e080fc4') in 0.038471 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/Materials/Alice/Std_Eyelash.mat
+  artifactKey: Guid(082d7a7a9f56be34a8a550533aa667a2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Eyelash.mat using Guid(082d7a7a9f56be34a8a550533aa667a2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '38c292d6f87fecc8814079aa5f9cf3e9') in 0.039852 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Hairline_Transparency.mat
+  artifactKey: Guid(06c5b8c534ac8af4798c9819e22d0b93) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Hairline_Transparency.mat using Guid(06c5b8c534ac8af4798c9819e22d0b93) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b57f3ac2f3c3d6a564fedf006c3335df') in 0.032943 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000035 seconds.
+  path: Assets/Materials/Alice/Hair_Transparency_0.mat
+  artifactKey: Guid(fdd9849f2ae2dc34387f78a459bd5269) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Hair_Transparency_0.mat using Guid(fdd9849f2ae2dc34387f78a459bd5269) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a135d7a90690583b3c955ac9378df585') in 0.036470 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000019 seconds.
+  path: Assets/Materials/Alice/Std_Cornea_R.mat
+  artifactKey: Guid(fd107fd1ad7139e48bd567cdd7c1a91e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Cornea_R.mat using Guid(fd107fd1ad7139e48bd567cdd7c1a91e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a5cd33614003822a4aadf5a6afa580c8') in 0.032758 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000019 seconds.
+  path: Assets/Materials/Alice/Hair_Transparency.mat
+  artifactKey: Guid(1499f30340f0f1d44b9e1e3255be6d23) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Hair_Transparency.mat using Guid(1499f30340f0f1d44b9e1e3255be6d23) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '41b8a91f9ad9f9227086aa361dfff643') in 0.033954 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/Materials/Alice/Std_Cornea_L.mat
+  artifactKey: Guid(f56df762d34636541aaa3d1c5799b4cd) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Cornea_L.mat using Guid(f56df762d34636541aaa3d1c5799b4cd) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ac8f8c3774b498cdf0fbff3a82cf2333') in 0.034251 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000031 seconds.
+  path: Assets/Materials/Alice/Std_Eye_R.mat
+  artifactKey: Guid(dbee9ff5111cb8f4d8ab2238045b4c75) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Eye_R.mat using Guid(dbee9ff5111cb8f4d8ab2238045b4c75) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b4b26ee260610a49efeeb601edaba332') in 0.035114 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Hair_Transparency_1.mat
+  artifactKey: Guid(b42c4681213015747a9b625863b36ea3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Hair_Transparency_1.mat using Guid(b42c4681213015747a9b625863b36ea3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9c896ed063d5c966fe00e892cef2704c') in 0.035550 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/Materials/Alice/Std_Eye_Occlusion_L.mat
+  artifactKey: Guid(d7db434778566e34795a598a6c7b741d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Eye_Occlusion_L.mat using Guid(d7db434778566e34795a598a6c7b741d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0166d93c2308060cc875f4d157160dbb') in 0.036549 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/Materials/Alice/Std_Eye_Occlusion_R.mat
+  artifactKey: Guid(a59d0f30f21f72d46bfe077b9f3fddb0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Eye_Occlusion_R.mat using Guid(a59d0f30f21f72d46bfe077b9f3fddb0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'adde408964c42a3d82d02310fe8a2c81') in 0.032570 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Hair_Transparency_2.mat
+  artifactKey: Guid(4b5af7d20cac2794bb0cf24fa7e8864b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Hair_Transparency_2.mat using Guid(4b5af7d20cac2794bb0cf24fa7e8864b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c4fbdb1efbe50543a89ec953b98a1adb') in 0.041163 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Material_2.mat
+  artifactKey: Guid(547a46d35c73ef74e8f650b1d23504e7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Material_2.mat using Guid(547a46d35c73ef74e8f650b1d23504e7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c474103b5f0abff817f3822b059fe2bd') in 0.040011 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000038 seconds.
+  path: Assets/Materials/Alice/Std_Eye_L.mat
+  artifactKey: Guid(bc9b63703b0b4234b938c7bb083712d9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Eye_L.mat using Guid(bc9b63703b0b4234b938c7bb083712d9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '57d54be29b565f1c8e09bdccbb68eb87') in 0.034967 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000033 seconds.
+  path: Assets/Materials/Alice/Material_1.mat
+  artifactKey: Guid(4378c56b773739a44bc27eeeb4806100) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Material_1.mat using Guid(4378c56b773739a44bc27eeeb4806100) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '88556fbf4240ad1c0204d923d848f828') in 0.036920 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 22.734141 seconds.
+  path: Assets/Materials/Alice/Std_Lower_Teeth.mat
+  artifactKey: Guid(8f8e57be40f2bed4884613245843d5db) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Lower_Teeth.mat using Guid(8f8e57be40f2bed4884613245843d5db) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd7cf4acdd59b08543114bcd58602a698') in 0.045617 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/Materials/Alice/Std_Skin_Arm.mat
+  artifactKey: Guid(ea25ccbbee18a204bb7c93ba32500e0b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Skin_Arm.mat using Guid(ea25ccbbee18a204bb7c93ba32500e0b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0e5343f6ebfdcff0de370ba9803d0f11') in 0.038941 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/Materials/Alice/Std_Skin_Head.mat
+  artifactKey: Guid(abfbf2e15b1b10044844c53fbd05acd4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Skin_Head.mat using Guid(abfbf2e15b1b10044844c53fbd05acd4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1885e1ed8ad6fe8daa57e12fa01155b1') in 0.039371 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000040 seconds.
+  path: Assets/Materials/Alice/Std_Skin_Body.mat
+  artifactKey: Guid(9881af5755c70f14d90dc0d5d22c6fe3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Skin_Body.mat using Guid(9881af5755c70f14d90dc0d5d22c6fe3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '12c695a8ba2c28de85cea7055d6c4e56') in 0.043025 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000030 seconds.
+  path: Assets/Materials/Alice/Std_Nails.mat
+  artifactKey: Guid(66cec8b09df1cc544bab36c78bee3dc4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Nails.mat using Guid(66cec8b09df1cc544bab36c78bee3dc4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '26ea0642e7336030d4fe114e9f84bb57') in 0.038783 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 2.460159 seconds.
+  path: Assets/Materials/Alice/Std_Skin_Leg.mat
+  artifactKey: Guid(b28c65eb4e6e12a43bac33ed13310750) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Skin_Leg.mat using Guid(b28c65eb4e6e12a43bac33ed13310750) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '09de92e34958a6682bfa206589350895') in 0.036645 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Std_Upper_Teeth.mat
+  artifactKey: Guid(265b684b8cfd0da46990a1d78e834042) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Upper_Teeth.mat using Guid(265b684b8cfd0da46990a1d78e834042) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e34caf928973a4bb5217ec6862a49629') in 0.039650 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/Materials/Alice/Std_Tongue.mat
+  artifactKey: Guid(b88b53d1231d17d4e941a85d89396a4b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Tongue.mat using Guid(b88b53d1231d17d4e941a85d89396a4b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8a4e5f2c548cea6dd06d0f89e6e289c9') in 0.039808 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000028 seconds.
+  path: Assets/Materials/Alice/Std_Tearline_L.mat
+  artifactKey: Guid(554d27e22e4747f4198b5cd079dd91b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Tearline_L.mat using Guid(554d27e22e4747f4198b5cd079dd91b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd46e6514fe187fccd38a210a1dfa415c') in 0.034388 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/Materials/Alice/Std_Tearline_R.mat
+  artifactKey: Guid(94c2d14eba296e548a9f8def330a00d3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Std_Tearline_R.mat using Guid(94c2d14eba296e548a9f8def330a00d3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '7f2ef0c975b6b1fdb006188278965415') in 0.398615 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 38.670706 seconds.
+  path: Assets/Materials/Alice/Underwear_Bottoms.mat
+  artifactKey: Guid(0d7c41b0d81e4094daa47ef6c6396a16) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/Materials/Alice/Underwear_Bottoms.mat using Guid(0d7c41b0d81e4094daa47ef6c6396a16) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3c6f091208d2664da8e27c55e449a2ce') in 0.043280 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 238.833276 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Head_roughness.png
+  artifactKey: Guid(b5c1685ca82d0454a954e7abf0cf26c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Head_roughness.png using Guid(b5c1685ca82d0454a954e7abf0cf26c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8da4501741b68e1262b42fe7c187c867') in 0.477790 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_R_Opacity.jpeg
+  artifactKey: Guid(369b2ab0478472649a4db0b9d7994aa4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_R_Opacity.jpeg using Guid(369b2ab0478472649a4db0b9d7994aa4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '922f72e876140a6ceac087844d4dda60') in 0.034712 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000032 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tongue_roughness.png
+  artifactKey: Guid(ece6ec6b2bcf9424d996b26f5dd73d44) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tongue_roughness.png using Guid(ece6ec6b2bcf9424d996b26f5dd73d44) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0a238a3b442237b104a25d42cdd4777d') in 0.035621 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000137 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_metallic.png
+  artifactKey: Guid(ba3c5d4c09861bb49b7ad4c57efe53c5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_metallic.png using Guid(ba3c5d4c09861bb49b7ad4c57efe53c5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3f098270270499a7776b395d06d13dbf') in 0.032849 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000037 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_R_roughness.png
+  artifactKey: Guid(28131b6491e865b4c9129d1048d3788a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_R_roughness.png using Guid(28131b6491e865b4c9129d1048d3788a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '4565d4c67ff6f108d8fd9d2743f4397e') in 0.036544 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_roughness.png
+  artifactKey: Guid(d3c8c07625f318f4690a52f5ad0fac4c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_roughness.png using Guid(d3c8c07625f318f4690a52f5ad0fac4c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e4137b0b7242f2526e8f23dc1cd4811d') in 0.035662 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_ao.png
+  artifactKey: Guid(61255b3c7d3713948a213f91250ac40e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_ao.png using Guid(61255b3c7d3713948a213f91250ac40e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3f5ab7daf6904636862c701402ae8639') in 0.034154 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tongue_Normal.png
+  artifactKey: Guid(5c0ca635672918a47a2c2321120c83ca) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tongue_Normal.png using Guid(5c0ca635672918a47a2c2321120c83ca) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0c93f0bf506fb6e79a1f220dfa2941c4') in 0.037959 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_Normal.png
+  artifactKey: Guid(99054194fd03d8549aead8e4275fc4a1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_Normal.png using Guid(99054194fd03d8549aead8e4275fc4a1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9345e4c672edf26ec17bad2e107a3ea7') in 0.036497 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000037 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_Normal.png
+  artifactKey: Guid(b535b346b88d6604e8cc1bb274f03b13) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_Normal.png using Guid(b535b346b88d6604e8cc1bb274f03b13) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '01f4b2abfa2b6ea3dc06c8446faaccd6') in 0.035928 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_L_metallic.png
+  artifactKey: Guid(3edd7867e419d404b9a959136f234e2b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_L_metallic.png using Guid(3edd7867e419d404b9a959136f234e2b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '85bd2e2313fc4e5aea57e335953bc27d') in 0.029886 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_R_Diffuse.jpeg
+  artifactKey: Guid(7da45e6abdb9a294395c2862843934bc) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_R_Diffuse.jpeg using Guid(7da45e6abdb9a294395c2862843934bc) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b9da1c22ddaed7d8a8ac73442efbb175') in 0.030434 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000037 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_Normal.png
+  artifactKey: Guid(da7842269b930eb4889a6381fe08acac) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_Normal.png using Guid(da7842269b930eb4889a6381fe08acac) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'bc686f6e87a4310b6836bb94907c4b3e') in 0.036028 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000050 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_roughness.png
+  artifactKey: Guid(4a540aa7a5674b34f8667d761d411e09) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_roughness.png using Guid(4a540aa7a5674b34f8667d761d411e09) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8c2b5ba3c7771b94e47fd5f89b6f9eb6') in 0.034096 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_L_roughness.png
+  artifactKey: Guid(639336e10abfdf240b865a0a99796b2d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_L_roughness.png using Guid(639336e10abfdf240b865a0a99796b2d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '37ea54bf60e3f620adc61b535a0b00e4') in 0.029359 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000034 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tongue_Diffuse.png
+  artifactKey: Guid(22fe6cff43bc25548bcf4e89043bda98) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tongue_Diffuse.png using Guid(22fe6cff43bc25548bcf4e89043bda98) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3bf41bb2e61d435216265f467091c48b') in 0.035184 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_metallic.png
+  artifactKey: Guid(1dd2b65cbc3e0714d928a41de16698d7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_metallic.png using Guid(1dd2b65cbc3e0714d928a41de16698d7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e9707e3c50761d12af4214474ef3db45') in 0.020179 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tongue_metallic.png
+  artifactKey: Guid(b22c6d9687418324b80ff507266527c7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tongue_metallic.png using Guid(b22c6d9687418324b80ff507266527c7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '494fc39689e54cf99ecc22d9959439e3') in 0.031830 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_R_metallic.png
+  artifactKey: Guid(a1a459594eac8f4489559ffb9065b106) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_R_metallic.png using Guid(a1a459594eac8f4489559ffb9065b106) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2ac2c12c3b13082f633a0af4168f1ce8') in 0.017472 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tongue_ao.png
+  artifactKey: Guid(9bbce1d269c63454fb40e9fc0092240c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tongue_ao.png using Guid(9bbce1d269c63454fb40e9fc0092240c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '4f5eb2708f16f282dea428cde8402eff') in 0.027524 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_ao.png
+  artifactKey: Guid(5c3499c356b76eb4aa8fd14b502b73e3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_ao.png using Guid(5c3499c356b76eb4aa8fd14b502b73e3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a5d23fdfbef156d38ffe90c12c23aae0') in 0.037433 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000034 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Tearline_L_Diffuse.jpeg
+  artifactKey: Guid(f418d0eb147c80f4b943f34eb24185fe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Tearline_L_Diffuse.jpeg using Guid(f418d0eb147c80f4b943f34eb24185fe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd1bf04561c20b1fcdb013690cf21b813') in 0.031035 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000020 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_Diffuse.png
+  artifactKey: Guid(e28893e50a1e1774aaa2880d59667790) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_Diffuse.png using Guid(e28893e50a1e1774aaa2880d59667790) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6283234713e39fd806bdf06ff7ec2bb8') in 0.034767 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_roughness.png
+  artifactKey: Guid(04019cf3b6b75524d92022b21bb1af8d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Underwear_Bottoms_roughness.png using Guid(04019cf3b6b75524d92022b21bb1af8d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6fadb8cb97323b60a730de9f0cf507cc') in 0.039169 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_ao.png
+  artifactKey: Guid(754588059fbc8714ba63d31a2866edf7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_ao.png using Guid(754588059fbc8714ba63d31a2866edf7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ced1b9abfb69e8bc960340473f4a6eda') in 0.035839 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_Diffuse.jpeg
+  artifactKey: Guid(5f84858ffbe5a194e85223d43236d00e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Leg_Diffuse.jpeg using Guid(5f84858ffbe5a194e85223d43236d00e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8063d5a1d1be2156defc972564636caa') in 0.034154 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_Diffuse.png
+  artifactKey: Guid(baac5ba72fda3224dada885fcede7400) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Upper_Teeth_Diffuse.png using Guid(baac5ba72fda3224dada885fcede7400) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2848edde62172913d5ba9cad6378beef') in 0.030388 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 38.240018 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Canvas_shoes_ao.png
+  artifactKey: Guid(eba94dee48e81be4a9cff4e25308864e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Canvas_shoes_ao.png using Guid(eba94dee48e81be4a9cff4e25308864e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'bb22a7b0d0f87608431d0dcd73b89588') in 0.120303 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000123 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_Opacity.jpeg
+  artifactKey: Guid(8d40eb9ddd0ac5e43a5c54732484acfe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_Opacity.jpeg using Guid(8d40eb9ddd0ac5e43a5c54732484acfe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ae12fd3f072d43db2d132a8aa6dd1a20') in 0.079285 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000051 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_Opacity.jpeg
+  artifactKey: Guid(7e0f81a00c9b45c41ab5ec4bcd797719) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_Opacity.jpeg using Guid(7e0f81a00c9b45c41ab5ec4bcd797719) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6576bcfdad759e28c1bacdc8b668b9ed') in 0.073419 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000054 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_001_ao.png
+  artifactKey: Guid(002f72be45dfc194488f6e9b360ac84b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_001_ao.png using Guid(002f72be45dfc194488f6e9b360ac84b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '763091b06c43284e07018535298a8c96') in 0.050638 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000032 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_roughness.png
+  artifactKey: Guid(e649c026a285ea441806485b1ee099b1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_roughness.png using Guid(e649c026a285ea441806485b1ee099b1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b12b6500864b31910d18ddbc0a0b2b75') in 0.029168 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000039 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_roughness.png
+  artifactKey: Guid(1b402f5c83d96714e8362a8925cb5564) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_roughness.png using Guid(1b402f5c83d96714e8362a8925cb5564) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e8ebd7065a336d752307eceb7901246d') in 0.046559 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000033 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_ao.png
+  artifactKey: Guid(88f03274089b59749af8a08e60017e0c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_ao.png using Guid(88f03274089b59749af8a08e60017e0c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8ead7326fde34936f91fb50708746d62') in 0.041705 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_Diffuse.png
+  artifactKey: Guid(3938d60d5e5a513498e136d6ad945c87) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_Diffuse.png using Guid(3938d60d5e5a513498e136d6ad945c87) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e4bb11645066b9310bdcd56c422f7d13') in 0.035845 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000030 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hairline_Transparency_Opacity.jpeg
+  artifactKey: Guid(3086de14c8bb15a41b1e7f8675473c61) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hairline_Transparency_Opacity.jpeg using Guid(3086de14c8bb15a41b1e7f8675473c61) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '187a3e8411f36b49a58358953555a788') in 0.032622 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000035 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_ao.png
+  artifactKey: Guid(ccae8616d3987c148b54fa128ce27137) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_ao.png using Guid(ccae8616d3987c148b54fa128ce27137) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'baa5b2ab4a6587cf0fedd89370d42408') in 0.027668 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_1_metallic.png
+  artifactKey: Guid(943eb8a4ef12fdd49b14da55c6e225a6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_1_metallic.png using Guid(943eb8a4ef12fdd49b14da55c6e225a6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '58a2ad423135665c1aeed15c1643d21d') in 0.040072 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_roughness.png
+  artifactKey: Guid(5dbe79104448e5e4c9b32138b0358e52) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_roughness.png using Guid(5dbe79104448e5e4c9b32138b0358e52) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0661bbb4ccdc83e6b004fa5e0f48940b') in 0.030656 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_Diffuse.png
+  artifactKey: Guid(944c1ab7ca953124db6aa18a6baa45b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_Diffuse.png using Guid(944c1ab7ca953124db6aa18a6baa45b2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8b0dc56e25cbbff309c4a98c355d406a') in 0.034478 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_ao.png
+  artifactKey: Guid(9a7eee976e53b374388a173b374527f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_ao.png using Guid(9a7eee976e53b374388a173b374527f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0c181727decd014da389d0b5700ea2b2') in 0.033154 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_001_Diffuse.png
+  artifactKey: Guid(0c75f8019a18873499dee9758b77e5ab) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_001_Diffuse.png using Guid(0c75f8019a18873499dee9758b77e5ab) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '19d8c3cc7e4edbaafb97efff0f63b002') in 0.034748 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000162 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hairline_Transparency_roughness.png
+  artifactKey: Guid(c9c4d4626e25de249a9c3c72229f59ce) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hairline_Transparency_roughness.png using Guid(c9c4d4626e25de249a9c3c72229f59ce) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1b29d0de1330329db280d5408c9c39a0') in 0.029679 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Canvas_shoes_Normal.jpeg
+  artifactKey: Guid(b0f791eb3a084ba4280127aa40cf8a7f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Canvas_shoes_Normal.jpeg using Guid(b0f791eb3a084ba4280127aa40cf8a7f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a16723459ea073fdbe8115a76dbfff5a') in 0.037372 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Canvas_shoes_Diffuse.jpeg
+  artifactKey: Guid(4bd411b6569528446beafd7a1311c8c4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Canvas_shoes_Diffuse.jpeg using Guid(4bd411b6569528446beafd7a1311c8c4) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'af42881c3aff2e86ed5defc9da0e03fe') in 0.032422 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_001_Normal.png
+  artifactKey: Guid(8fd414f4ec013c44aabba71b9118118f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_001_Normal.png using Guid(8fd414f4ec013c44aabba71b9118118f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '40e123a39dbf39e9b3f194979b658800') in 0.034849 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hairline_Transparency_metallic.png
+  artifactKey: Guid(ddcc9152112c5e044a43bf20100e7e39) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hairline_Transparency_metallic.png using Guid(ddcc9152112c5e044a43bf20100e7e39) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '226fbc430a5d2b287ac101b4b28b3f36') in 0.015171 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_001_metallic.png
+  artifactKey: Guid(8c7ac9590bd59884583f6df120fd84d1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_001_metallic.png using Guid(8c7ac9590bd59884583f6df120fd84d1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '431ab7c32c7a9cb962a44b978e9e32ce') in 0.035982 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_metallic.png
+  artifactKey: Guid(7531b55862d663646a8a1230d4b34095) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_metallic.png using Guid(7531b55862d663646a8a1230d4b34095) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6efb4c3e97f1990b659fcf62b6ca5ca0') in 0.028270 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000031 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_metallic.png
+  artifactKey: Guid(5973fe37d2db59a458ad28b7f451e359) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_metallic.png using Guid(5973fe37d2db59a458ad28b7f451e359) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '570a60643464a4f97d6f1d0e4e63c6b2') in 0.030945 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000035 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Canvas_shoes_metallic.png
+  artifactKey: Guid(084681c97ceccdd42b5b403387df762b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Canvas_shoes_metallic.png using Guid(084681c97ceccdd42b5b403387df762b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '5d26cea3d99a3c6ab9a6b2cedaaee117') in 0.034421 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_1_Diffuse.png
+  artifactKey: Guid(512ff84c5de4bc54886bd0e1def919fb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_1_Diffuse.png using Guid(512ff84c5de4bc54886bd0e1def919fb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9be798ad349c4b50b2a10a22c2b19d44') in 0.039835 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_Opacity.jpeg
+  artifactKey: Guid(16645ee36d872314fa3bfc44b15bb3c5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_Opacity.jpeg using Guid(16645ee36d872314fa3bfc44b15bb3c5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '993f5e011e4458f043246f11fdcd8d88') in 0.047268 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000149 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_1_ao.png
+  artifactKey: Guid(8040351311c1df64fa19202430cef588) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_1_ao.png using Guid(8040351311c1df64fa19202430cef588) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'cb9bd2a3a6697418e34ce5528112410a') in 0.038454 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000056 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_roughness.png
+  artifactKey: Guid(b14adcca7bcc1a240a316f0e317c6491) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_roughness.png using Guid(b14adcca7bcc1a240a316f0e317c6491) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f6e9f64e35a37f49bf3a6e6ecf25943c') in 0.039572 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000300 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_Opacity.jpeg
+  artifactKey: Guid(e9d7d06abb1f92e49bf9178ff79f62c2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_0_Opacity.jpeg using Guid(e9d7d06abb1f92e49bf9178ff79f62c2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '00c10a58f69fcae09f6323f0fe655d62') in 0.034125 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000087 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_Diffuse.png
+  artifactKey: Guid(8a8b75352f900c642a7bbd97f0404c5a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_Diffuse.png using Guid(8a8b75352f900c642a7bbd97f0404c5a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '31a004ade23df4f9c096a35616ba8bd1') in 0.048058 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000258 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hairline_Transparency_Diffuse.jpeg
+  artifactKey: Guid(f4a693f79481eb34faa5bc171d88a7d0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hairline_Transparency_Diffuse.jpeg using Guid(f4a693f79481eb34faa5bc171d88a7d0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9df720a1f8039f9c14beaff1af24fa52') in 0.044462 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000973 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_1_Normal.png
+  artifactKey: Guid(9eb861d096f247c4e8a676db7e336764) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_1_Normal.png using Guid(9eb861d096f247c4e8a676db7e336764) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e4191d316ae1d8b7d4f05205df13f395') in 0.051853 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000492 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_Diffuse.png
+  artifactKey: Guid(a8915fe5ae317ad4f99bbdac6ddf2968) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_2_Diffuse.png using Guid(a8915fe5ae317ad4f99bbdac6ddf2968) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a93be6a896290ffcd63d7f8c2425b4c2') in 0.033326 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_metallic.png
+  artifactKey: Guid(a51149121eed0ba4fb4712e3321c44d9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_metallic.png using Guid(a51149121eed0ba4fb4712e3321c44d9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3f2c679a47d970b376f1c994f86cb625') in 0.042295 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000163 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Canvas_shoes_roughness.png
+  artifactKey: Guid(cdbcdd0913cf8c14e81874fe0ef6a91b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Canvas_shoes_roughness.png using Guid(cdbcdd0913cf8c14e81874fe0ef6a91b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9fbd05986cfb0429de5d2153c98621df') in 0.051656 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_metallic.png
+  artifactKey: Guid(4c285e2bcbdeba74b91eab8a4e75decf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_metallic.png using Guid(4c285e2bcbdeba74b91eab8a4e75decf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'fbd5d7b66a9d0de8aabed9ea0d01553a') in 0.044336 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000851 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_ao.png
+  artifactKey: Guid(dc2f0f0f7b1c1a24baa7255c41b5ce7c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Hair_Transparency_1_ao.png using Guid(dc2f0f0f7b1c1a24baa7255c41b5ce7c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '151c6f10b4ff219e75068c660563b359') in 0.068851 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 176.612081 seconds.
+  path: Assets/SourceAssets/Character Model/textures
+  artifactKey: Guid(dfa618a2472d58942b482dca63025ea5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures using Guid(dfa618a2472d58942b482dca63025ea5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c9d838fbc8c14cdea35a6ab6eb8c132c') in 0.005295 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 7.255105 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_001_roughness.png
+  artifactKey: Guid(aaad31af570e5c2419bb38335a9526d6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_001_roughness.png using Guid(aaad31af570e5c2419bb38335a9526d6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'addba5794cf55dfc4d1f2ad87e395394') in 0.031959 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_2_Diffuse.png
+  artifactKey: Guid(2d2e218c287a60c42960603791b79894) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_2_Diffuse.png using Guid(2d2e218c287a60c42960603791b79894) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3f837fdf6a27692e89b3f6b8e0f7f809') in 0.038822 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000032 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_2_Normal.png
+  artifactKey: Guid(a95b392fe8f1dd348b19a65e75da65c2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_2_Normal.png using Guid(a95b392fe8f1dd348b19a65e75da65c2) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '140a6b119428e60b29e0b6acbefa4e84') in 0.037830 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.001047 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_R_Opacity.png
+  artifactKey: Guid(b73a762babc6d9c4b893ce0e4a9bdf8d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_R_Opacity.png using Guid(b73a762babc6d9c4b893ce0e4a9bdf8d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '2e9660d081eaac962981244331ce12fc') in 0.028628 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_L_roughness.png
+  artifactKey: Guid(284c961c616fdd340ac7a7d6fe40b97c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_L_roughness.png using Guid(284c961c616fdd340ac7a7d6fe40b97c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a64de895937629c0d57bd80c5777a8da') in 0.035297 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000078 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Nails_roughness.png
+  artifactKey: Guid(2252221ec6a32a94dbd876e7de6b9e86) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Nails_roughness.png using Guid(2252221ec6a32a94dbd876e7de6b9e86) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'cfd654121b69b6de3d82bfca3d746aad') in 0.029015 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Head_Normal.png
+  artifactKey: Guid(689d2c0a215ac494e8c64f7ed32790e5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Head_Normal.png using Guid(689d2c0a215ac494e8c64f7ed32790e5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '0b6d39cc95c690980f2d7d0417d2a8e9') in 0.029798 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_ao.png
+  artifactKey: Guid(4cfcbccd4531c2e4cb33577fc0f5bf8c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_ao.png using Guid(4cfcbccd4531c2e4cb33577fc0f5bf8c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9090aaff04c1832119732cf0364ea954') in 0.035910 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_1_roughness.png
+  artifactKey: Guid(8ad844675e882b848afca4ac1df2b447) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_1_roughness.png using Guid(8ad844675e882b848afca4ac1df2b447) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9d4c5ab4b0b4718a5334c7bbba37f450') in 0.029306 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Head_ao.png
+  artifactKey: Guid(4608ceeff9342294ebf8f29289e6d99e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Head_ao.png using Guid(4608ceeff9342294ebf8f29289e6d99e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'd3bf2f24806db3dc277e67c103cc02f5') in 0.035078 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_L_ao.png
+  artifactKey: Guid(3a28dbe8c48753b49abe5b9322dee7a0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_L_ao.png using Guid(3a28dbe8c48753b49abe5b9322dee7a0) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '62bd0e6b8d23ee73ee0cb09545054124') in 0.026074 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000065 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_Diffuse.jpeg
+  artifactKey: Guid(b9e171dd97cceb24391e8082370c0c1c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_Diffuse.jpeg using Guid(b9e171dd97cceb24391e8082370c0c1c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a4e00eead858064f6161085eaff1c5f7') in 0.030053 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Body_Normal.png
+  artifactKey: Guid(85e94800927a36c4c997b98450429978) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Body_Normal.png using Guid(85e94800927a36c4c997b98450429978) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c0f347a3d63056fda35d0dd1d6592c82') in 0.030875 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000032 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_R_Diffuse.jpeg
+  artifactKey: Guid(771dd96d3c38c97409899493351e7bbf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_R_Diffuse.jpeg using Guid(771dd96d3c38c97409899493351e7bbf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'fce7962d2d2f9b08e444c5d63c88628c') in 0.031171 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000028 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Nails_ao.png
+  artifactKey: Guid(fa1e584068f373441952b3ba4f2f03c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Nails_ao.png using Guid(fa1e584068f373441952b3ba4f2f03c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '97f630dbd299141b094b68ba74209e1f') in 0.023748 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000022 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_R_Normal.png
+  artifactKey: Guid(55528b48f160e3142a7d3dd10a2ee177) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_R_Normal.png using Guid(55528b48f160e3142a7d3dd10a2ee177) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '75bdc84213b0316ca8a3afac93c36023') in 0.029839 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_2_metallic.png
+  artifactKey: Guid(c422ecdc34b6a4c4b83a3557ebafccad) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_2_metallic.png using Guid(c422ecdc34b6a4c4b83a3557ebafccad) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8582b79e46f47bfd959463a3bc3037f7') in 0.033470 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eyelash_ao.png
+  artifactKey: Guid(33eea6ff82dcdf54e8eede370152b4eb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eyelash_ao.png using Guid(33eea6ff82dcdf54e8eede370152b4eb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'eaa1d49771a7f842dc6241878d09a5e3') in 0.032583 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000036 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_R_roughness.png
+  artifactKey: Guid(5e49a6463dccb4c48887963138c3bbe9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_R_roughness.png using Guid(5e49a6463dccb4c48887963138c3bbe9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1fffa13c4a613fd3ced20d2021cd6d80') in 0.029082 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000021 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_metallic.png
+  artifactKey: Guid(c676c019dce9f7843a53d7f04cb6c07a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_metallic.png using Guid(c676c019dce9f7843a53d7f04cb6c07a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e2e675bdd7e24c3a807b1600b03b10dd') in 0.016733 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_roughness.png
+  artifactKey: Guid(a0bd0b0fca1d86446be4be66f406be2a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_roughness.png using Guid(a0bd0b0fca1d86446be4be66f406be2a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '193878f62964cc7b1801a27ca85f3fe5') in 0.055097 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_Normal.png
+  artifactKey: Guid(71bb6adfd00ab734daddc4f7c73b0f21) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_Normal.png using Guid(71bb6adfd00ab734daddc4f7c73b0f21) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '05bf5595eaeab5eba8b9800e3b57da33') in 0.034911 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000039 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Body_ao.png
+  artifactKey: Guid(bde2bed60976ff94bbfc9ac3e2a7e613) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Body_ao.png using Guid(bde2bed60976ff94bbfc9ac3e2a7e613) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3c67dad8e5a3be6d0256eb8b06828c44') in 0.032063 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_metallic.png
+  artifactKey: Guid(d5ed2097f914cec448f8b5d1d5120cff) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_metallic.png using Guid(d5ed2097f914cec448f8b5d1d5120cff) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ea8d219e299468985935e16ddd40ab0a') in 0.029199 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000030 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Body_Diffuse.jpeg
+  artifactKey: Guid(b608a80e8802c6743a1f0b9e8a5da99c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Body_Diffuse.jpeg using Guid(b608a80e8802c6743a1f0b9e8a5da99c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f7e93ebce2cd9f91554855e8eb27f9d3') in 0.027870 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000036 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_Normal.png
+  artifactKey: Guid(3eb97ca9b9dd6594885891156efb8749) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_Normal.png using Guid(3eb97ca9b9dd6594885891156efb8749) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '19b37955f183cbd2ca195c6e6a520c40') in 0.028726 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_roughness.png
+  artifactKey: Guid(582a0629873124c49a5a4f6e21dcb6d1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_roughness.png using Guid(582a0629873124c49a5a4f6e21dcb6d1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6bdb4aceabc6ed439889dfbcb8840c88') in 0.032099 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000029 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_L_roughness.png
+  artifactKey: Guid(2f900b29b27f69e4995ff422ae3968fe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_L_roughness.png using Guid(2f900b29b27f69e4995ff422ae3968fe) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ae74cdf67864c226e435f84720f1a5de') in 0.029972 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_2_ao.png
+  artifactKey: Guid(fa60d86121ba99e4d822a13b6a3e48f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_2_ao.png using Guid(fa60d86121ba99e4d822a13b6a3e48f5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f01aa82f55d382dcc3bcc340763cd9ca') in 0.028699 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000033 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_R_roughness.png
+  artifactKey: Guid(8f2a96fe5cb3fee4383252631f8c5dbb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_R_roughness.png using Guid(8f2a96fe5cb3fee4383252631f8c5dbb) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f28029c11f65c341dbf4a17354441d8c') in 0.017764 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000057 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_L_Opacity.png
+  artifactKey: Guid(3584cc9f14c99c847b760d7df514b4e9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_L_Opacity.png using Guid(3584cc9f14c99c847b760d7df514b4e9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '6738fa3d4b7b0bc3d72a1b99f3cd8283') in 0.032325 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000026 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Nails_Diffuse.jpeg
+  artifactKey: Guid(0a3258087e93825448129497da8472b7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Nails_Diffuse.jpeg using Guid(0a3258087e93825448129497da8472b7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f8d97a457713e97b444236023094e515') in 0.031547 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000033 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Nails_Normal.png
+  artifactKey: Guid(c49e4f31cc49dbe4c9dedcae30e86993) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Nails_Normal.png using Guid(c49e4f31cc49dbe4c9dedcae30e86993) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'fe67b225e432e42363f7ec193cb9e490') in 0.044103 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000035 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Head_metallic.png
+  artifactKey: Guid(3df512e737dd43b4a999d02eae3f535f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Head_metallic.png using Guid(3df512e737dd43b4a999d02eae3f535f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'bdba67014dc447c5641ef0b3cc4e5188') in 0.042578 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eyelash_Diffuse.jpeg
+  artifactKey: Guid(7f3b307a739409749ba3620e19ae087e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eyelash_Diffuse.jpeg using Guid(7f3b307a739409749ba3620e19ae087e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '349b763963007352258464e6117c7b4b') in 0.045223 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000640 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_Opacity.jpeg
+  artifactKey: Guid(807b52d8cd7ea3444aa0f0e9df6e8168) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_Opacity.jpeg using Guid(807b52d8cd7ea3444aa0f0e9df6e8168) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'aab6c7ea9d803f37e2d129c79dd5110d') in 0.039371 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000023 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_R_metallic.png
+  artifactKey: Guid(5baaaea2268e1b04cb5670b189c5b3ef) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_R_metallic.png using Guid(5baaaea2268e1b04cb5670b189c5b3ef) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '1271038c5f6edb547a137762667bd772') in 0.037459 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000314 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_R_Diffuse.jpeg
+  artifactKey: Guid(116bd19d8c4663242a467c1d302f114b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_R_Diffuse.jpeg using Guid(116bd19d8c4663242a467c1d302f114b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'cb0ab08e2e74711050cf487904d3c5e1') in 0.043548 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000444 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_L_Normal.png
+  artifactKey: Guid(26968372cd197dd409212f55a294fe8a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_L_Normal.png using Guid(26968372cd197dd409212f55a294fe8a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a6ec47bd64f591aa0d6ce333f8242710') in 0.031045 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000058 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_roughness.png
+  artifactKey: Guid(63100c2e449088045a93cb63bd10bd5b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_roughness.png using Guid(63100c2e449088045a93cb63bd10bd5b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '68004fd4583e93331f055a17f5d67548') in 0.038797 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000459 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_R_ao.png
+  artifactKey: Guid(9ddbfba051e6c2e4085f105998a52592) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_R_ao.png using Guid(9ddbfba051e6c2e4085f105998a52592) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '766701bd76d7237e2996f8729d00d892') in 0.046311 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000405 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Body_roughness.png
+  artifactKey: Guid(d6b71026ff498ce4f93d650b1293a94d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Body_roughness.png using Guid(d6b71026ff498ce4f93d650b1293a94d) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '81ac3be3c41b9457d7b52f8bc617533c') in 0.038584 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000052 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Head_Diffuse.jpeg
+  artifactKey: Guid(aa168d513095a0d45b60a7d563e6d1b1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Head_Diffuse.jpeg using Guid(aa168d513095a0d45b60a7d563e6d1b1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a83e15cefd203c01e7eb0e13511cd5c4') in 0.037793 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000028 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Material_2_roughness.png
+  artifactKey: Guid(6c3cb3798aab23b498d1928680d45bf6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Material_2_roughness.png using Guid(6c3cb3798aab23b498d1928680d45bf6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b8103dfa2127477efd50410aa6062e60') in 0.031009 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000320 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_L_Diffuse.jpeg
+  artifactKey: Guid(49227b179dff3594e86a7f77e8fcddb3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_L_Diffuse.jpeg using Guid(49227b179dff3594e86a7f77e8fcddb3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '56e965016ea7c3d6dd43c2e8fbb480dd') in 0.038525 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000043 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eyelash_Opacity.jpeg
+  artifactKey: Guid(fe6df3730af17f64cb30e756fb2aafb1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eyelash_Opacity.jpeg using Guid(fe6df3730af17f64cb30e756fb2aafb1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '55f5eff950ca34801f208df5951cc08b') in 0.037098 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_R_metallic.png
+  artifactKey: Guid(c484143e6ed255840b9ddc0a1932cc11) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_R_metallic.png using Guid(c484143e6ed255840b9ddc0a1932cc11) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '4843d48b6f5fb44c4026831e08051ba6') in 0.114840 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000372 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_metallic.png
+  artifactKey: Guid(d60054a2c5b80444fbab981576c3beb6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_metallic.png using Guid(d60054a2c5b80444fbab981576c3beb6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '22e27d724677381e1b2673580c1581d1') in 0.044900 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000056 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_roughness.png
+  artifactKey: Guid(2e58957439700a64a9713b4b6e12ffe5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_L_roughness.png using Guid(2e58957439700a64a9713b4b6e12ffe5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'aa0b3ca0874e8f642269f7f50937307b') in 0.029519 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000020 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eyelash_Normal.png
+  artifactKey: Guid(83d25f6eb89daa141b9661d8b614e466) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eyelash_Normal.png using Guid(83d25f6eb89daa141b9661d8b614e466) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8963caf3937c4c513e15711926d006be') in 0.030242 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000020 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Nails_metallic.png
+  artifactKey: Guid(74e56ed3185bef94088d4195737bf6b3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Nails_metallic.png using Guid(74e56ed3185bef94088d4195737bf6b3) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'cc51b1844c3940dd17a1478ed55b0634') in 0.031623 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000020 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_Diffuse.jpeg
+  artifactKey: Guid(38bd00d04635a214ab7b33b36fa0a15b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_Diffuse.jpeg using Guid(38bd00d04635a214ab7b33b36fa0a15b) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '55281b9f7da9065986c14c24007ec90c') in 0.031896 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000049 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_Diffuse.png
+  artifactKey: Guid(c446334a35a254f4ca2283851e7329af) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Lower_Teeth_Diffuse.png using Guid(c446334a35a254f4ca2283851e7329af) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '62ea175f8d8d600140212595c0939ff3') in 0.031508 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000024 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eyelash_roughness.png
+  artifactKey: Guid(5c305666962cee4458fdd5fd18d21f8a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eyelash_roughness.png using Guid(5c305666962cee4458fdd5fd18d21f8a) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '9a91029090bc156b396f8957b008513d') in 0.030719 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000394 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_L_Diffuse.jpeg
+  artifactKey: Guid(b4403a33c398a5543b4dfc1b6edccbaf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_L_Diffuse.jpeg using Guid(b4403a33c398a5543b4dfc1b6edccbaf) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '3ba3bce4e927e1767a41f949dfa57809') in 0.028187 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000028 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_ao.png
+  artifactKey: Guid(6f89c0cc4e6a36547b7365fd52282026) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Skin_Arm_ao.png using Guid(6f89c0cc4e6a36547b7365fd52282026) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '801fd9106ca1c9737ffc3feed97dcf4e') in 0.029795 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000034 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Cornea_L_metallic.png
+  artifactKey: Guid(15ed57c8c0ff75e44a56ab009e31fa0e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Cornea_L_metallic.png using Guid(15ed57c8c0ff75e44a56ab009e31fa0e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'b2b031e54233b8e301d991022e52f5a4') in 0.026660 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000025 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_Diffuse.jpeg
+  artifactKey: Guid(f5c2c04c34333ce468f31bf6d42fe051) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_Occlusion_R_Diffuse.jpeg using Guid(f5c2c04c34333ce468f31bf6d42fe051) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '15ed6d11032c73bebb28f1bda3066533') in 0.029074 seconds 
+========================================================================
+Received Import Request.
+  Time since last request: 0.000027 seconds.
+  path: Assets/SourceAssets/Character Model/textures/Std_Eye_L_metallic.png
+  artifactKey: Guid(606ad32cd35ff5a40b2b733c65442433) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/SourceAssets/Character Model/textures/Std_Eye_L_metallic.png using Guid(606ad32cd35ff5a40b2b733c65442433) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e9670cff4c5e511dce674fd68128f6fe') in 0.028673 seconds 
+========================================================================
+Received Prepare
+Registering precompiled user dll's ...
+Registered in 0.000000 seconds.
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+Refreshing native plugins compatible for Editor in 0.10 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Mono: successfully reloaded assembly
+- Completed reload, in  1.279 seconds
+Domain Reload Profiling:
+	ReloadAssembly (1280ms)
+		BeginReloadAssembly (339ms)
+			ExecutionOrderSort (0ms)
+			DisableScriptedObjects (13ms)
+			BackupInstance (0ms)
+			ReleaseScriptingObjects (0ms)
+			CreateAndSetChildDomain (43ms)
+		EndReloadAssembly (816ms)
+			LoadAssemblies (244ms)
+			RebuildTransferFunctionScriptingTraits (0ms)
+			SetupTypeCache (198ms)
+				TypeCache.Initialize (197ms)
+					TypeCache.ScanAssembly (193ms)
+				ResolveRequiredComponents (1ms)
+			ReleaseScriptCaches (0ms)
+			RebuildScriptCaches (50ms)
+			SetupLoadedEditorAssemblies (403ms)
+				LogAssemblyErrors (0ms)
+				InitializePlatformSupportModulesInManaged (20ms)
+				SetLoadedEditorAssemblies (5ms)
+				RefreshPlugins (0ms)
+				BeforeProcessingInitializeOnLoad (27ms)
+				ProcessInitializeOnLoadAttributes (284ms)
+				ProcessInitializeOnLoadMethodAttributes (57ms)
+				AfterProcessingInitializeOnLoad (8ms)
+				EditorAssembliesLoaded (0ms)
+			ExecutionOrderSort2 (0ms)
+			AwakeInstancesAfterBackupRestoration (10ms)
+Platform modules already initialized, skipping
+Refreshing native plugins compatible for Editor in 0.11 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1 unused Assets / (14.4 KB). Loaded Objects now: 530.
+Memory consumption went from 41.3 MB to 41.3 MB.
+Total: 3.827000 ms (FindLiveObjects: 0.059600 ms CreateObjectMapping: 0.006100 ms MarkObjects: 3.735300 ms  DeleteObjects: 0.024200 ms)
+
+AssetImportParameters requested are different than current active one (requested -> active):
+  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
+  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
+  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
+  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
+  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
+  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
+  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
+  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
