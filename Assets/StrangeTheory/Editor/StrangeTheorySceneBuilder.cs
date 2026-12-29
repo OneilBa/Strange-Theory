@@ -2101,12 +2101,15 @@ namespace StrangeTheory.EditorTools
 
             BoxCollider triggerCollider = trigger.AddComponent<BoxCollider>();
             triggerCollider.isTrigger = true;
-            triggerCollider.size = new Vector3(3.2f, 2.6f, 1.8f);
+            // Generous volume: the cutscene script also polls the doorway
+            // plane every frame, so this is a belt-and-braces backup.
+            triggerCollider.size = new Vector3(4.5f, 3.0f, 3.0f);
             triggerCollider.center = Vector3.zero;
 
             Rigidbody triggerBody = trigger.AddComponent<Rigidbody>();
             triggerBody.isKinematic = true;
             triggerBody.useGravity = false;
+            triggerBody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
             FirstPersonController firstPerson = player.GetComponent<FirstPersonController>();
             CutsceneController cutscene = trigger.AddComponent<CutsceneController>();
@@ -2118,12 +2121,16 @@ namespace StrangeTheory.EditorTools
             cutscene.fadeMaterial = fadeMaterial;
             cutscene.fadeQuad = fadeQuad.transform;
             cutscene.fadeCamera = fadeCamera;
+            cutscene.entranceOutward = entranceOutward;
             cutscene.girlStartMarker = girlStartMarker;
             cutscene.meetMarker = meetMarker;
             cutscene.doorwayMarker = doorwayMarker;
             cutscene.outsideMarker = outsideMarker;
 
-            Debug.Log("[Strange Theory] Cutscene created: black fade-in at the entrance, trigger just inside the door, Alice greet-and-exit markers placed.");
+            Debug.Log("[Strange Theory] Cutscene created: black fade-in at the entrance, trigger just inside the door, Alice greet-and-exit markers placed. " +
+                      "Trigger at " + triggerCenterPosition + ", outward " + entranceOutward +
+                      ", girl start " + girlStartPosition + ", meet " + meetPosition +
+                      ", doorway " + doorwayPosition + ", outside " + outsidePosition + ".");
         }
 
         private static Transform CreateMarker(string markerName, Vector3 worldPosition, Transform parent)
