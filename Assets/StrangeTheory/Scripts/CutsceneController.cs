@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -53,6 +54,277 @@ namespace StrangeTheory
         private bool cutsceneStarted;
         private bool cutsceneDone;
         private float npcRootY;
+
+
+        /// <summary>
+        /// Safety net for scenes saved before the cutscene existed:
+        /// if the scene has no CutsceneController, build the whole rig
+        /// (fade quad, trigger, markers) at runtime around the existing
+        /// Player/Alice/House objects. Called from FirstPersonController.
+        /// </summary>
+        public static CutsceneController EnsureInstalled(FirstPersonController player)
+        {
+            if (player == null)
+            {
+                return null;
+            }
+
+            CutsceneController existing = FindObjectOfType<CutsceneController>();
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            try
+            {
+                return InstallRuntimeCutscene(player);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory][Cutscene] Runtime cutscene install failed: " + exception.Message);
+                return null;
+            }
+        }
+
+        private static CutsceneController InstallRuntimeCutscene(FirstPersonController player)
+        {
+            Transform playerTransform = player.transform;
+            Transform cameraHolder = player.cameraHolder;
+            if (cameraHolder == null && Camera.main != null)
+            {
+                cameraHolder = Camera.main.transform;
+            }
+
+            GameObject npcObject = GameObject.Find("NPC_Girl_Alice");
+            NpcGirl girl = npcObject != null ? npcObject.GetComponent<NpcGirl>() : null;
+            if (girl == null)
+            {
+                girl = FindObjectOfType<NpcGirl>();
+            }
+            if (girl != null)
+            {
+                npcObject = girl.gameObject;
+            }
+            if (npcObject == null)
+            {
+                Debug.LogWarning("[Strange Theory][Cutscene] No Alice/NPC_Girl_Alice found — cannot install cutscene at runtime. Rebuild the scene with Tools > Strange Theory > Build Main Scene.");
+                return null;
+            }
+
+            Animator animator = npcObject.GetComponentInChildren<Animator>(true);
+
+            // --- locate the front door (same heuristic as the builder) ---
+            Transform entry = null;
+            Vector3 buildingCentreSum = Vector3.zero;
+            int buildingCentreCount = 0;
+            Bounds houseBounds = new Bounds(Vector3.zero, Vector3.zero);
+            bool hasBounds = false;
+
+            GameObject house = GameObject.Find("House");
+            if (house != null)
+            {
+                hasBounds = TryGetRendererBounds(house, out houseBounds);
+                foreach (Transform child in house.GetComponentsInChildren<Transform>(true))
+                {
+                    if (entry == null && child.name.IndexOf("Main_Entry", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        entry = child;
+                    }
+                    if (child.name.StartsWith("Main_", StringComparison.OrdinalIgnoreCase))
+                    {
+                        buildingCentreSum += child.position;
+                        buildingCentreCount++;
+                    }
+                }
+            }
+            else
+            {
+                foreach (Transform candidate in FindObjectsOfType<Transform>())
+                {
+                    if (candidate.name.IndexOf("Main_Entry", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        entry = candidate;
+                        break;
+                    }
+                }
+                if (entry != null && entry.root != null)
+                {
+                    hasBounds = TryGetRendererBounds(entry.root.gameObject, out houseBounds);
+                }
+            }
+
+            Vector3 entryPosition;
+            Vector3 outward;
+            if (entry != null)
+            {
+                entryPosition = entry.position;
+                entryPosition.y = 0f;
+                Vector3 buildingCentre = buildingCentreCount > 0 ? buildingCentreSum / buildingCentreCount : entryPosition;
+                outward = entryPosition - buildingCentre;
+                outward.y = 0f;
+                if (outward.sqrMagnitude < 0.001f)
+                {
+                    outward = -playerTransform.forward;
+                    outward.y = 0f;
+                }
+                outward.Normalize();
+            }
+            else if (hasBounds)
+            {
+                entryPosition = new Vector3(houseBounds.center.x, 0f, houseBounds.center.z + houseBounds.size.z * 0.5f);
+                outward = Vector3.forward;
+            }
+            else
+            {
+                // No house found: use the spot a few metres in front of
+                // the player as the doorway (player faces the door).
+                Vector3 forward = playerTransform.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude < 0.001f)
+                {
+                    forward = Vector3.forward;
+                }
+                forward.Normalize();
+                entryPosition = playerTransform.position + forward * 3f;
+                entryPosition.y = 0f;
+                outward = -forward;
+            }
+
+            Vector3 side = new Vector3(-outward.z, 0f, outward.x);
+            Vector3 girlStart = entryPosition - outward * 4.2f + side * 0.4f;
+            Vector3 meet = entryPosition - outward * 1.1f + side * 0.55f;
+            Vector3 doorway = entryPosition + outward * 0.2f + side * 0.85f;
+            Vector3 outside = entryPosition + outward * 6.0f + side * 1.4f;
+            Vector3 triggerCentre = entryPosition - outward * 0.7f;
+            triggerCentre.y = 1.1f;
+            girlStart.y = 0f;
+            meet.y = 0f;
+            doorway.y = 0f;
+            outside.y = 0f;
+
+            GameObject root = new GameObject("Cutscene (runtime-installed)");
+            Transform girlStartMarker = CreateRuntimeMarker("Cutscene_GirlStart_Inside", girlStart, root.transform);
+            Transform meetMarker = CreateRuntimeMarker("Cutscene_MeetPoint", meet, root.transform);
+            Transform doorwayMarker = CreateRuntimeMarker("Cutscene_Doorway", doorway, root.transform);
+            Transform outsideMarker = CreateRuntimeMarker("Cutscene_Outside", outside, root.transform);
+
+            // Fade quad on the camera (no UGUI needed).
+            Material fadeMaterial = null;
+            Transform fadeQuad = null;
+            Camera fadeCamera = cameraHolder != null ? cameraHolder.GetComponent<Camera>() : null;
+            Shader fadeShader = Shader.Find("Strange Theory/Black Fade");
+            if (fadeShader == null)
+            {
+                fadeShader = Shader.Find("Unlit/Transparent");
+            }
+            if (fadeShader == null)
+            {
+                fadeShader = Shader.Find("Standard");
+            }
+            if (fadeShader != null && cameraHolder != null)
+            {
+                fadeMaterial = new Material(fadeShader);
+                fadeMaterial.name = "BlackFadeMat (runtime)";
+                fadeMaterial.color = new Color(0f, 0f, 0f, 1f);
+                fadeMaterial.renderQueue = 3100;
+
+                GameObject quadObject = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quadObject.name = "BlackFadeQuad";
+                quadObject.transform.SetParent(cameraHolder, false);
+                quadObject.transform.localPosition = new Vector3(0f, 0f, 0.35f);
+                quadObject.transform.localRotation = Quaternion.identity;
+                quadObject.transform.localScale = new Vector3(10f, 10f, 1f);
+                Collider quadCollider = quadObject.GetComponent<Collider>();
+                if (quadCollider != null)
+                {
+                    Destroy(quadCollider);
+                }
+                MeshRenderer quadRenderer = quadObject.GetComponent<MeshRenderer>();
+                if (quadRenderer != null)
+                {
+                    quadRenderer.sharedMaterial = fadeMaterial;
+                    quadRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    quadRenderer.receiveShadows = false;
+                }
+                fadeQuad = quadObject.transform;
+            }
+
+            // Trigger just inside the door.
+            GameObject trigger = new GameObject("EntranceCutsceneTrigger");
+            trigger.transform.SetParent(root.transform, false);
+            trigger.transform.position = triggerCentre;
+            Vector3 lookTarget = triggerCentre + outward;
+            lookTarget.y = triggerCentre.y;
+            if ((lookTarget - trigger.transform.position).sqrMagnitude > 0.001f)
+            {
+                trigger.transform.LookAt(lookTarget);
+            }
+            BoxCollider triggerCollider = trigger.AddComponent<BoxCollider>();
+            triggerCollider.isTrigger = true;
+            triggerCollider.size = new Vector3(4.5f, 3.0f, 3.0f);
+            Rigidbody triggerBody = trigger.AddComponent<Rigidbody>();
+            triggerBody.isKinematic = true;
+            triggerBody.useGravity = false;
+            triggerBody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+
+            CutsceneController cutscene = trigger.AddComponent<CutsceneController>();
+            cutscene.playerController = player;
+            cutscene.playerTransform = playerTransform;
+            cutscene.playerCameraHolder = cameraHolder;
+            cutscene.npcTransform = npcObject.transform;
+            cutscene.npcAnimator = animator;
+            cutscene.fadeMaterial = fadeMaterial;
+            cutscene.fadeQuad = fadeQuad;
+            cutscene.fadeCamera = fadeCamera;
+            cutscene.entranceOutward = outward;
+            cutscene.girlStartMarker = girlStartMarker;
+            cutscene.meetMarker = meetMarker;
+            cutscene.doorwayMarker = doorwayMarker;
+            cutscene.outsideMarker = outsideMarker;
+
+            // Move Alice to her inside start position, facing the player.
+            float npcY = npcObject.transform.position.y;
+            npcObject.transform.position = new Vector3(girlStart.x, npcY, girlStart.z);
+            Vector3 faceTarget = new Vector3(playerTransform.position.x, npcY, playerTransform.position.z);
+            if ((faceTarget - npcObject.transform.position).sqrMagnitude > 0.001f)
+            {
+                npcObject.transform.LookAt(faceTarget);
+            }
+
+            Debug.LogWarning("[Strange Theory][Cutscene] This scene was saved before cutscene support, so the cutscene was installed at runtime. For the permanent version, run Tools > Strange Theory > Build Main Scene once.");
+            return cutscene;
+        }
+
+        private static Transform CreateRuntimeMarker(string markerName, Vector3 worldPosition, Transform parent)
+        {
+            GameObject marker = new GameObject(markerName);
+            marker.transform.SetParent(parent, false);
+            marker.transform.position = worldPosition;
+            return marker.transform;
+        }
+
+        private static bool TryGetRendererBounds(GameObject root, out Bounds bounds)
+        {
+            bool initialized = false;
+            bounds = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer == null)
+                {
+                    continue;
+                }
+                if (!initialized)
+                {
+                    bounds = renderer.bounds;
+                    initialized = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+            return initialized;
+        }
 
         private void Start()
         {
@@ -127,7 +399,7 @@ namespace StrangeTheory
 
             // Crossed the doorway plane (trigger sits just inside the
             // door) while roughly in line with the doorway.
-            if (alongDoorAxis < 0.4f && lateralDistance < 2.6f)
+            if (alongDoorAxis < 0.5f && lateralDistance < 3.2f)
             {
                 return true;
             }
@@ -137,7 +409,7 @@ namespace StrangeTheory
             {
                 Vector3 toMeet = playerTransform.position - meetMarker.position;
                 toMeet.y = 0f;
-                if (toMeet.magnitude < 1.6f)
+                if (toMeet.magnitude < 2.0f)
                 {
                     return true;
                 }

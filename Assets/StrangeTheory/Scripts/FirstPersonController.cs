@@ -61,6 +61,12 @@ namespace StrangeTheory
             }
 
             LockCursor();
+
+            // If this scene was saved before cutscene support existed, it
+            // has no CutsceneController/fade/trigger objects at all — in
+            // that case install the cutscene rig at runtime so pressing
+            // Play still shows the fade-in and entrance cutscene.
+            CutsceneController.EnsureInstalled(this);
         }
 
         private void Start()
