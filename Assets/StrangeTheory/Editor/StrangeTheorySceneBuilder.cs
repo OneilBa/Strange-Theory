@@ -244,11 +244,21 @@ namespace StrangeTheory.EditorTools
                 Vector3 playerSpawn;
                 Vector3 playerLookTarget;
                 Vector3 npcPosition;
-                ComputeSpawnPoints(house, houseBounds, out playerSpawn, out playerLookTarget, out npcPosition);
+                Vector3 girlStartPosition;
+                Vector3 meetPosition;
+                Vector3 doorwayPosition;
+                Vector3 outsidePosition;
+                Vector3 triggerCenterPosition;
+                Vector3 entranceOutward;
+                ComputeSpawnPoints(house, houseBounds,
+                    out playerSpawn, out playerLookTarget, out npcPosition,
+                    out girlStartPosition, out meetPosition, out doorwayPosition, out outsidePosition,
+                    out triggerCenterPosition, out entranceOutward);
 
                 GameObject alice = CreateNpc(alicePrefab, npcPosition, playerSpawn, controllerPath, aliceAvatar);
                 string aliceRepairSummary = RepairAliceMaterials(alice, alicePath);
                 GameObject player = CreatePlayer(playerSpawn, playerLookTarget);
+                CreateCutscene(alice, player, girlStartPosition, meetPosition, doorwayPosition, outsidePosition, triggerCenterPosition, entranceOutward);
 
                 string textureSummary = AuditTextures(house, alice) + " Alice repair: " + aliceRepairSummary + ".";
 
@@ -277,15 +287,18 @@ namespace StrangeTheory.EditorTools
                 Selection.activeObject = player;
                 SceneView.RepaintAll();
 
-                Debug.Log("[Strange Theory] Done! Scene saved to " + ScenePath + ". Press Play, then: WASD move, Mouse look, Shift sprint, Space jump, Esc free cursor, Click re-lock.");
+                Debug.Log("[Strange Theory] Done! Scene saved to " + ScenePath + ". Press Play: black fade-in at the house entrance, walk inside to trigger Alice's greeting cutscene, then WASD move, Mouse look, Shift sprint, Space jump, Esc free cursor.");
                 EditorUtility.DisplayDialog(
                     "Strange Theory — scene ready!",
                     "Done! One click built the whole stage-1 scene:\n\n" +
                     "• House (with wall/floor colliders)\n" +
                     "• Ground\n" +
-                    "• Alice the NPC girl, idle animation playing\n" +
+                    "• Alice the NPC girl — the entrance cutscene below\n" +
                     "• You: first-person player\n\n" +
-                    "Press Play and use:\nWASD = walk, Mouse = look,\nShift = sprint, Space = jump,\nEsc = free cursor, Click = lock again.\n\n" +
+                    "Press Play: the screen fades in from black at the front door.\n" +
+                    "Walk into the house — Alice comes out to meet you,\n" +
+                    "giggles, then heads back outside.\n\n" +
+                    "Controls: WASD = walk, Mouse = look,\nShift = sprint, Space = jump, Esc = free cursor.\n\n" +
                     "Textures: " + textureSummary + "\n\n" +
                     "Saved as:\n" + ScenePath,
                     "OK");
@@ -1812,21 +1825,17 @@ namespace StrangeTheory.EditorTools
         }
 
         private static void ComputeSpawnPoints(GameObject house, Bounds houseBounds,
-            out Vector3 playerSpawn, out Vector3 playerLookTarget, out Vector3 npcPosition)
+            out Vector3 playerSpawn, out Vector3 playerLookTarget, out Vector3 npcPosition,
+            out Vector3 girlStartPosition, out Vector3 meetPosition, out Vector3 doorwayPosition,
+            out Vector3 outsidePosition, out Vector3 triggerCenterPosition, out Vector3 entranceOutward)
         {
-            // Default: just outside the south-east corner of the whole
-            // diorama, looking back at its centre.
-            playerSpawn = new Vector3(
-                houseBounds.center.x + houseBounds.size.x * 0.5f + 5f,
-                0f,
-                houseBounds.center.z + houseBounds.size.z * 0.5f + 5f);
-            playerLookTarget = houseBounds.center;
-            npcPosition = playerSpawn + new Vector3(-4f, 0f, -4f);
+            // The doorway: prefer the model's Main_Entry transform,
+            // otherwise fall back to the middle of the south face of the
+            // whole diorama. "Outward" points from inside the building
+            // out through the door; everything else is measured from it.
+            Vector3 entryPosition = new Vector3(houseBounds.center.x, 0f, houseBounds.center.z + houseBounds.size.z * 0.5f);
+            Vector3 outward = Vector3.forward;
 
-            // Preferred: stand in front of the main entry, with Alice
-            // between you and the door. Works whatever way the .glb
-            // was rotated on import because everything is measured in
-            // world space after instantiation.
             Transform entry = null;
             Vector3 buildingCentreSum = Vector3.zero;
             int buildingCentreCount = 0;
@@ -1847,29 +1856,44 @@ namespace StrangeTheory.EditorTools
 
             if (entry != null)
             {
-                Vector3 entryPosition = entry.position;
+                entryPosition = entry.position;
+                entryPosition.y = 0f;
+
                 Vector3 buildingCentre = buildingCentreCount > 0
                     ? buildingCentreSum / buildingCentreCount
                     : houseBounds.center;
-
-                Vector3 outward = entryPosition - buildingCentre;
+                outward = entryPosition - buildingCentre;
                 outward.y = 0f;
                 if (outward.sqrMagnitude < 0.01f)
                 {
                     outward = Vector3.forward;
                 }
                 outward.Normalize();
-
-                playerSpawn = entryPosition + outward * 4f;
-                playerSpawn.y = 0f;
-
-                Vector3 side = new Vector3(-outward.z, 0f, outward.x);
-                npcPosition = entryPosition + outward * 1.8f + side * 0.7f;
-                npcPosition.y = 0f;
-
-                // Face Alice first — the house is right behind her.
-                playerLookTarget = npcPosition;
             }
+
+            Vector3 side = new Vector3(-outward.z, 0f, outward.x);
+
+            // Cutscene layout (all on the y=0 floor):
+            //   player spawns just OUTSIDE the door for the fade-in,
+            //   Alice waits a few metres INSIDE, walks to the meet point
+            //   just inside the door, then leaves through the doorway
+            //   point to the outside point.
+            girlStartPosition = entryPosition - outward * 4.2f + side * 0.4f;
+            girlStartPosition.y = 0f;
+            meetPosition = entryPosition - outward * 1.1f + side * 0.55f;
+            meetPosition.y = 0f;
+            doorwayPosition = entryPosition + outward * 0.2f + side * 0.85f;
+            doorwayPosition.y = 0f;
+            outsidePosition = entryPosition + outward * 6.0f + side * 1.4f;
+            outsidePosition.y = 0f;
+            triggerCenterPosition = entryPosition - outward * 0.7f;
+            triggerCenterPosition.y = 1.1f;
+            entranceOutward = outward;
+
+            playerSpawn = entryPosition + outward * 2.2f;
+            playerSpawn.y = 0f;
+            npcPosition = girlStartPosition;
+            playerLookTarget = girlStartPosition;
         }
 
         private static GameObject CreateNpc(GameObject alicePrefab, Vector3 npcPosition,
@@ -1983,8 +2007,94 @@ namespace StrangeTheory.EditorTools
             firstPerson.walkSpeed = 4f;
             firstPerson.sprintSpeed = 7f;
             firstPerson.mouseSensitivity = 2f;
+            // The cutscene controller unlocks this after the black fade-in.
+            firstPerson.controlEnabled = false;
 
             return player;
+        }
+
+        /// <summary>
+        /// Builds the Play-mode intro/cutscene rig in the scene:
+        /// a black full-screen fade overlay, the marker transforms Alice
+        /// walks between, and the entrance trigger (with the
+        /// CutsceneController component) just inside the front door.
+        /// </summary>
+        private static void CreateCutscene(GameObject alice, GameObject player,
+            Vector3 girlStartPosition, Vector3 meetPosition, Vector3 doorwayPosition,
+            Vector3 outsidePosition, Vector3 triggerCenterPosition, Vector3 entranceOutward)
+        {
+            GameObject cutsceneRoot = new GameObject("Cutscene");
+            cutsceneRoot.transform.position = Vector3.zero;
+
+            Transform girlStartMarker = CreateMarker("Cutscene_GirlStart_Inside", girlStartPosition, cutsceneRoot.transform);
+            Transform meetMarker = CreateMarker("Cutscene_MeetPoint", meetPosition, cutsceneRoot.transform);
+            Transform doorwayMarker = CreateMarker("Cutscene_Doorway", doorwayPosition, cutsceneRoot.transform);
+            Transform outsideMarker = CreateMarker("Cutscene_Outside", outsidePosition, cutsceneRoot.transform);
+
+            // Black fade overlay (Play mode only; invisible in Scene view).
+            GameObject fadeRoot = new GameObject("FadeCanvas", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+            fadeRoot.transform.SetParent(cutsceneRoot.transform, false);
+            Canvas canvas = fadeRoot.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
+            UnityEngine.UI.CanvasScaler scaler = fadeRoot.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            GameObject fadeImageObject = new GameObject("BlackFade", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            fadeImageObject.transform.SetParent(fadeRoot.transform, false);
+            RectTransform fadeRect = fadeImageObject.GetComponent<RectTransform>();
+            fadeRect.anchorMin = Vector2.zero;
+            fadeRect.anchorMax = Vector2.one;
+            fadeRect.offsetMin = Vector2.zero;
+            fadeRect.offsetMax = Vector2.zero;
+            UnityEngine.UI.Image fadeImage = fadeImageObject.GetComponent<UnityEngine.UI.Image>();
+            fadeImage.color = new Color(0f, 0f, 0f, 1f);
+            fadeImage.raycastTarget = false;
+
+            // Entrance trigger just inside the front door. The kinematic
+            // Rigidbody makes CharacterController trigger events fire.
+            GameObject trigger = new GameObject("EntranceCutsceneTrigger");
+            trigger.transform.SetParent(cutsceneRoot.transform, false);
+            trigger.transform.position = triggerCenterPosition;
+            Vector3 triggerLookTarget = triggerCenterPosition + entranceOutward;
+            triggerLookTarget.y = triggerCenterPosition.y;
+            if ((triggerLookTarget - trigger.transform.position).sqrMagnitude > 0.001f)
+            {
+                trigger.transform.LookAt(triggerLookTarget);
+            }
+
+            BoxCollider triggerCollider = trigger.AddComponent<BoxCollider>();
+            triggerCollider.isTrigger = true;
+            triggerCollider.size = new Vector3(3.2f, 2.6f, 1.8f);
+            triggerCollider.center = Vector3.zero;
+
+            Rigidbody triggerBody = trigger.AddComponent<Rigidbody>();
+            triggerBody.isKinematic = true;
+            triggerBody.useGravity = false;
+
+            FirstPersonController firstPerson = player.GetComponent<FirstPersonController>();
+            CutsceneController cutscene = trigger.AddComponent<CutsceneController>();
+            cutscene.playerController = firstPerson;
+            cutscene.playerTransform = player.transform;
+            cutscene.playerCameraHolder = firstPerson != null ? firstPerson.cameraHolder : player.transform.Find("Main Camera");
+            cutscene.npcTransform = alice.transform;
+            cutscene.npcAnimator = alice.GetComponentInChildren<Animator>(true);
+            cutscene.fadeImage = fadeImage;
+            cutscene.girlStartMarker = girlStartMarker;
+            cutscene.meetMarker = meetMarker;
+            cutscene.doorwayMarker = doorwayMarker;
+            cutscene.outsideMarker = outsideMarker;
+
+            Debug.Log("[Strange Theory] Cutscene created: black fade-in at the entrance, trigger just inside the door, Alice greet-and-exit markers placed.");
+        }
+
+        private static Transform CreateMarker(string markerName, Vector3 worldPosition, Transform parent)
+        {
+            GameObject marker = new GameObject(markerName);
+            marker.transform.SetParent(parent, false);
+            marker.transform.position = worldPosition;
+            return marker.transform;
         }
 
         // ------------------------------------------------------------------

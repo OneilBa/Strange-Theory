@@ -39,6 +39,10 @@ namespace StrangeTheory
         [Header("Camera")]
         public Transform cameraHolder;
 
+        [Header("Cutscene")]
+        [Tooltip("Disabled by CutsceneController during the intro fade and the entrance cutscene.")]
+        public bool controlEnabled = true;
+
         private CharacterController characterController;
         private float pitch;
         private float verticalVelocity;
@@ -69,8 +73,34 @@ namespace StrangeTheory
 
         private void Update()
         {
+            if (!controlEnabled)
+            {
+                return;
+            }
+
             HandleLook();
             HandleMovement();
+        }
+
+        /// <summary>
+        /// Rebuilds the stored pitch from the camera's current local
+        /// rotation. The cutscene rotates the camera directly; call this
+        /// afterwards so mouse look resumes from the camera's new angle
+        /// instead of snapping back to the old pitch.
+        /// </summary>
+        public void SyncLookFromCamera()
+        {
+            if (cameraHolder == null)
+            {
+                return;
+            }
+
+            float cameraPitch = cameraHolder.localEulerAngles.x;
+            if (cameraPitch > 180f)
+            {
+                cameraPitch -= 360f;
+            }
+            pitch = Mathf.Clamp(cameraPitch, -pitchLimit, pitchLimit);
         }
 
         private void HandleLook()

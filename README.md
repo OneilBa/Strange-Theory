@@ -1,6 +1,7 @@
 # Strange-Theory
 
-A first-person Unity game (stage 1: walk around the house and meet Alice the NPC girl).
+A first-person Unity game (stage 1: fade in at the house entrance, walk inside, and Alice
+comes out to greet you in a short entrance cutscene).
 
 ## ▶ How to get the scene in 3 clicks
 
@@ -45,7 +46,9 @@ the generated scene, your models/scripts are untouched).
 - **House** — your Sketchfab GLB, centred on the origin, sitting on the ground,
   with colliders on walls/floors so you can't walk through walls.
 - **Ground** — a big 140 m × 140 m plane under everything.
-- **NPC_Girl_Alice** — Alice standing by the main entry, facing you, **Idle animation playing**.
+- **NPC_Girl_Alice** — Alice waits just inside the house. When you walk through the front
+  door, the **entrance cutscene** plays: she walks out to meet you, turns to face you,
+  giggles (Laughing), then walks back outside — after which control returns to you.
   Her textures are handled for you: the builder copies her texture files next to `Alice.fbx`
   (where the FBX importer looks for them) — including `.jpg` copies of the `.jpeg` files, because
   her FBX references textures as `.jpg` — sets `*_Normal` files to NormalMap import type, and
@@ -58,14 +61,17 @@ the generated scene, your models/scripts are untouched).
   correct sRGB/NormalMap settings; the tree/foliage vertex-color tint is baked into their
   material colour (Unity's Standard shader ignores vertex colours, and the TreeCards atlas is
   neutral — without this the trees render grey).
-- **Player** — first-person controller + Main Camera. You spawn in front of the main
-  entry, looking straight at Alice with the house behind her.
+- **Player** — first-person controller + Main Camera. Pressing Play fades the screen in
+  from black over ~3 seconds while you stand just outside the front door. Input is
+  locked during the fade and the cutscene, then handed back to you.
 - **Sun** — Directional Light + skybox.
 
 Alice's component (`Assets/StrangeTheory/Scripts/NpcGirl.cs`) is the hook for later:
 interaction (press E, dialogue) will be added there. Her animation controller already
 contains states for all your clips (Idle, Walking, Sitting, SittingTalking, Laughing,
-Praying, DrunkWalk, WalkStart/WalkStop, …) even though only Idle plays for now.
+Praying, DrunkWalk, WalkStart/WalkStop, …). The entrance cutscene
+(`Assets/StrangeTheory/Scripts/CutsceneController.cs`) uses WalkStart/Walking/WalkStop,
+Idle and Laughing; the rest are ready for later interactions.
 
 ## 📁 Project layout
 
@@ -82,6 +88,7 @@ Assets/
       Idle.fbx, Walking (1).fbx, Sitting.fbx, ...
     Scripts/
       FirstPersonController.cs   (WASD + mouse look player)
+      CutsceneController.cs      (black fade-in + entrance greeting cutscene)
       NpcGirl.cs                 (Alice placeholder, Interact() stub for later)
     Editor/
       StrangeTheorySceneBuilder.cs   (Tools > Strange Theory > Build Main Scene)
