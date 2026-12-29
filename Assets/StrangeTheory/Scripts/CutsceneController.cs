@@ -12,8 +12,9 @@ namespace StrangeTheory
     ///      is standing just outside the house entrance.
     ///   2. The player walks into the house and crosses this trigger.
     ///   3. Player control is locked, the camera gently turns to Alice,
-    ///      Alice walks out from inside to meet the player, says hello
-    ///      (Idle -> Laughing -> Idle), then walks back outside.
+    ///      Alice walks out from inside to meet the player, trips and
+    ///      falls right in front of you (FallingDown -> FallenIdle),
+    ///      gets back up, giggles (Laughing), then walks back outside.
     ///   4. Control is handed back to the player.
     ///
     /// The scene builder (Tools > Strange Theory > Build Main Scene)
@@ -519,12 +520,18 @@ namespace StrangeTheory
 
             yield return StartCoroutine(WalkToMarker(meetMarker, "Walking"));
 
-            PlayState("WalkStop", 0.12f);
-            yield return StartCoroutine(HoldCurrentState(0.55f));
+            // She trips right in front of you and goes down.
+            PlayState("FallingDown", 0.08f);
+            yield return StartCoroutine(HoldFallen(1.4f));
 
-            // Greeting: look at you, giggle, settle back to idle.
-            yield return StartCoroutine(FaceNpcTowardsPlayer(0.8f));
-            PlayState("Idle", 0.15f);
+            PlayState("FallenIdle", 0.2f);
+            yield return StartCoroutine(HoldFallen(2.0f));
+
+            // ...and gets back up, a little embarrassed.
+            PlayState("Idle", 0.3f);
+
+            // Greeting: look at you, giggle at herself, settle back to idle.
+            yield return StartCoroutine(FaceNpcTowardsPlayer(0.7f));
             yield return StartCoroutine(HoldCurrentState(idleBeforeLaughDuration));
 
             PlayState("Laughing", 0.15f);
@@ -599,6 +606,19 @@ namespace StrangeTheory
             }
         }
 
+        // While she's on the floor: keep the camera aimed down at her,
+        // but don't rotate her yaw (she'd spin around lying down).
+        private IEnumerator HoldFallen(float duration)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                AimPlayerAtNpc(0.4f);
+                yield return null;
+            }
+        }
+
         private IEnumerator HoldCurrentState(float duration)
         {
             float elapsed = 0f;
@@ -632,14 +652,14 @@ namespace StrangeTheory
 
         // During the cutscene the first-person camera gently turns to
         // keep Alice framed, like a film camera would.
-        private void AimPlayerAtNpc()
+        private void AimPlayerAtNpc(float targetHeight = 1.35f)
         {
             if (playerTransform == null || npcTransform == null)
             {
                 return;
             }
 
-            Vector3 target = new Vector3(npcTransform.position.x, npcRootY + 1.35f, npcTransform.position.z);
+            Vector3 target = new Vector3(npcTransform.position.x, npcRootY + targetHeight, npcTransform.position.z);
 
             Vector3 toNpc = target - playerTransform.position;
             toNpc.y = 0f;
