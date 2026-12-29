@@ -46,9 +46,15 @@ the generated scene, your models/scripts are untouched).
   with colliders on walls/floors so you can't walk through walls.
 - **Ground** — a big 140 m × 140 m plane under everything.
 - **NPC_Girl_Alice** — Alice standing by the main entry, facing you, **Idle animation playing**.
-  Her textures are handled for you: the builder copies her diffuse/normal texture files next to
-  `Alice.fbx` (where the FBX importer looks for them) and assigns any still-missing diffuse
-  textures by material name. The house textures are embedded in the `.glb` and imported with it.
+  Her textures are handled for you: the builder copies her texture files next to `Alice.fbx`
+  (where the FBX importer looks for them) — including `.jpg` copies of the `.jpeg` files, because
+  her FBX references textures as `.jpg` — sets `*_Normal` files to NormalMap import type, and
+  assigns any still-missing diffuse textures by material name.
+- **House textures** — the `.glb`'s 106 embedded images are also extracted as real texture files
+  in `HouseFurniture/ExtractedTextures/` (with a `textures.json` role manifest) and imported with
+  correct sRGB/NormalMap settings; the tree/foliage vertex-color tint is baked into their
+  material colour (Unity's Standard shader ignores vertex colours, and the TreeCards atlas is
+  neutral — without this the trees render grey).
 - **Player** — first-person controller + Main Camera. You spawn in front of the main
   entry, looking straight at Alice with the house behind her.
 - **Sun** — Directional Light + skybox.
@@ -116,7 +122,7 @@ ProjectSettings/ProjectVersion.txt   (2022.1.24f1)
   (`[Strange Theory] Texture audit — House: X/Y ... Alice: A/B ...`). Materials without a base
   texture are also listed by name in a warning right after it. Note that a few materials are
   legitimately plain colours (glass, plain plaster) and will always count as untextured.
-  The builder also force-reimports the house .glb once automatically if it finds 0 textured
+  The builder also force-reimports the house .glb once automatically if it finds fewer than half the materials textured
   materials (stale import from the Safe-Mode days), and sets Alice's `*_Normal` textures to
   NormalMap import type itself — if a "NormalMap settings" dialog ever appears anyway, leave it
   on **Ignore** (the builder already handles it) or press Fix now, both are safe.

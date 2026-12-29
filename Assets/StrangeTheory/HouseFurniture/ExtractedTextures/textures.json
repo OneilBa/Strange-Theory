@@ -1,0 +1,744 @@
+[
+ {
+  "file": "image_000.png",
+  "imageIndex": 0,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_001.jpg",
+  "imageIndex": 1,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_002.png",
+  "imageIndex": 2,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_003.jpg",
+  "imageIndex": 3,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_004.png",
+  "imageIndex": 4,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_005.jpg",
+  "imageIndex": 5,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_006.png",
+  "imageIndex": 6,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_007.jpg",
+  "imageIndex": 7,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_008.png",
+  "imageIndex": 8,
+  "roles": [
+   "metallicRoughness"
+  ]
+ },
+ {
+  "file": "image_009.png",
+  "imageIndex": 9,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_010.jpg",
+  "imageIndex": 10,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_011.png",
+  "imageIndex": 11,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_012.jpg",
+  "imageIndex": 12,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_013.png",
+  "imageIndex": 13,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_014.jpg",
+  "imageIndex": 14,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_015.jpg",
+  "imageIndex": 15,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_016.png",
+  "imageIndex": 16,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_017.jpg",
+  "imageIndex": 17,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_018.jpg",
+  "imageIndex": 18,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_019.png",
+  "imageIndex": 19,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_020.jpg",
+  "imageIndex": 20,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_021.png",
+  "imageIndex": 21,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_022.jpg",
+  "imageIndex": 22,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_023.png",
+  "imageIndex": 23,
+  "roles": [
+   "metallicRoughness"
+  ]
+ },
+ {
+  "file": "image_024.png",
+  "imageIndex": 24,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_025.png",
+  "imageIndex": 25,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_026.jpg",
+  "imageIndex": 26,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_027.png",
+  "imageIndex": 27,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_028.jpg",
+  "imageIndex": 28,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_029.png",
+  "imageIndex": 29,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_030.jpg",
+  "imageIndex": 30,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_031.png",
+  "imageIndex": 31,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_032.jpg",
+  "imageIndex": 32,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_033.png",
+  "imageIndex": 33,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_034.jpg",
+  "imageIndex": 34,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_035.png",
+  "imageIndex": 35,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_036.jpg",
+  "imageIndex": 36,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_037.png",
+  "imageIndex": 37,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_038.jpg",
+  "imageIndex": 38,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_039.png",
+  "imageIndex": 39,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_040.jpg",
+  "imageIndex": 40,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_041.png",
+  "imageIndex": 41,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_042.jpg",
+  "imageIndex": 42,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_043.jpg",
+  "imageIndex": 43,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_044.png",
+  "imageIndex": 44,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_045.jpg",
+  "imageIndex": 45,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_046.png",
+  "imageIndex": 46,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_047.jpg",
+  "imageIndex": 47,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_048.png",
+  "imageIndex": 48,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_049.jpg",
+  "imageIndex": 49,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_050.png",
+  "imageIndex": 50,
+  "roles": [
+   "metallicRoughness"
+  ]
+ },
+ {
+  "file": "image_051.png",
+  "imageIndex": 51,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_052.jpg",
+  "imageIndex": 52,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_053.png",
+  "imageIndex": 53,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_054.jpg",
+  "imageIndex": 54,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_055.png",
+  "imageIndex": 55,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_056.jpg",
+  "imageIndex": 56,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_057.jpg",
+  "imageIndex": 57,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_058.jpg",
+  "imageIndex": 58,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_059.jpg",
+  "imageIndex": 59,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_060.png",
+  "imageIndex": 60,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_061.jpg",
+  "imageIndex": 61,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_062.png",
+  "imageIndex": 62,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_063.jpg",
+  "imageIndex": 63,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_064.png",
+  "imageIndex": 64,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_065.jpg",
+  "imageIndex": 65,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_066.png",
+  "imageIndex": 66,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_067.jpg",
+  "imageIndex": 67,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_068.png",
+  "imageIndex": 68,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_069.jpg",
+  "imageIndex": 69,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_070.png",
+  "imageIndex": 70,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_071.jpg",
+  "imageIndex": 71,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_072.jpg",
+  "imageIndex": 72,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_073.jpg",
+  "imageIndex": 73,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_074.png",
+  "imageIndex": 74,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_075.png",
+  "imageIndex": 75,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_076.jpg",
+  "imageIndex": 76,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_077.png",
+  "imageIndex": 77,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_078.jpg",
+  "imageIndex": 78,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_079.png",
+  "imageIndex": 79,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_080.jpg",
+  "imageIndex": 80,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_081.png",
+  "imageIndex": 81,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_082.jpg",
+  "imageIndex": 82,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_083.png",
+  "imageIndex": 83,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_084.jpg",
+  "imageIndex": 84,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_085.png",
+  "imageIndex": 85,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_086.jpg",
+  "imageIndex": 86,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_087.png",
+  "imageIndex": 87,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_088.jpg",
+  "imageIndex": 88,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_089.png",
+  "imageIndex": 89,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_090.jpg",
+  "imageIndex": 90,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_091.png",
+  "imageIndex": 91,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_092.jpg",
+  "imageIndex": 92,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_093.png",
+  "imageIndex": 93,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_094.jpg",
+  "imageIndex": 94,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_095.png",
+  "imageIndex": 95,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_096.jpg",
+  "imageIndex": 96,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_097.png",
+  "imageIndex": 97,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_098.jpg",
+  "imageIndex": 98,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_099.png",
+  "imageIndex": 99,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_100.png",
+  "imageIndex": 100,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_101.jpg",
+  "imageIndex": 101,
+  "roles": [
+   "baseColor"
+  ]
+ },
+ {
+  "file": "image_102.png",
+  "imageIndex": 102,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_103.png",
+  "imageIndex": 103,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_104.png",
+  "imageIndex": 104,
+  "roles": [
+   "normal"
+  ]
+ },
+ {
+  "file": "image_105.jpg",
+  "imageIndex": 105,
+  "roles": [
+   "baseColor"
+  ]
+ }
+]

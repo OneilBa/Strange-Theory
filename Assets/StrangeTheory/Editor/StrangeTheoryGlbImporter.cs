@@ -51,6 +51,8 @@ namespace StrangeTheory.EditorTools
         private Texture2D[] _imageTextureCache;
         private Material[] _materialCache;
         private readonly Dictionary<int, Texture2D> _metallicGlossCache = new Dictionary<int, Texture2D>();
+        private readonly Dictionary<int, Color> _materialVertexTint = new Dictionary<int, Color>();
+        private string _assetPath;
         private Material _fallbackMaterial;
 
         private readonly List<Mesh> _createdMeshes = new List<Mesh>();
@@ -66,6 +68,7 @@ namespace StrangeTheory.EditorTools
         public override void OnImportAsset(AssetImportContext ctx)
         {
             string assetPath = AssetDatabase.GetAssetPath(this);
+            _assetPath = assetPath;
 
             ParseGlb(assetPath);
 
@@ -78,6 +81,8 @@ namespace StrangeTheory.EditorTools
                 Debug.LogWarning("[Strange Theory GLB] '" + assetPath + "' contains skinned meshes and/or animations. " +
                                  "The built-in importer only imports the static meshes; skinning/animation are skipped.");
             }
+
+            PrecomputeVertexColorAverages();
 
             GameObject rootObject = BuildScene();
 
@@ -183,6 +188,78 @@ namespace StrangeTheory.EditorTools
         // ------------------------------------------------------------------
         // Scene building
         // ------------------------------------------------------------------
+
+        private void PrecomputeVertexColorAverages()
+        {
+            Dictionary<int, Color> sums = new Dictionary<int, Color>();
+            Dictionary<int, int> counts = new Dictionary<int, int>();
+
+            foreach (object meshObject in _meshes)
+            {
+                Dictionary<string, object> meshDict = meshObject as Dictionary<string, object>;
+                if (meshDict == null)
+                {
+                    continue;
+                }
+
+                foreach (object primitiveObject in GetList(meshDict, "primitives"))
+                {
+                    Dictionary<string, object> primitive = primitiveObject as Dictionary<string, object>;
+                    if (primitive == null || !primitive.ContainsKey("material"))
+                    {
+                        continue;
+                    }
+
+                    Dictionary<string, object> attributes = GetDict(primitive, "attributes");
+                    if (attributes == null || !attributes.ContainsKey("COLOR_0"))
+                    {
+                        continue;
+                    }
+
+                    List<Color> colors = ReadColors(GetInt(attributes, "COLOR_0", -1));
+                    if (colors.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    int materialIndex = GetInt(primitive, "material", -1);
+                    float r = 0f;
+                    float g = 0f;
+                    float b = 0f;
+                    float a = 0f;
+                    foreach (Color color in colors)
+                    {
+                        r += color.r;
+                        g += color.g;
+                        b += color.b;
+                        a += color.a;
+                    }
+
+                    Color existingSum;
+                    sums.TryGetValue(materialIndex, out existingSum);
+                    sums[materialIndex] = new Color(existingSum.r + r, existingSum.g + g, existingSum.b + b, existingSum.a + a);
+
+                    int existingCount;
+                    counts.TryGetValue(materialIndex, out existingCount);
+                    counts[materialIndex] = existingCount + colors.Count;
+                }
+            }
+
+            foreach (KeyValuePair<int, Color> entry in sums)
+            {
+                int count = counts[entry.Key];
+                if (count > 0)
+                {
+                    _materialVertexTint[entry.Key] = new Color(
+                        entry.Value.r / count, entry.Value.g / count, entry.Value.b / count, entry.Value.a / count);
+                }
+            }
+
+            if (_materialVertexTint.Count > 0)
+            {
+                Debug.Log("[Strange Theory GLB] Baking average vertex-color tint into " + _materialVertexTint.Count + " material(s) (trees/foliage).");
+            }
+        }
 
         private GameObject BuildScene()
         {
@@ -622,6 +699,21 @@ namespace StrangeTheory.EditorTools
                 material.SetInt("_Cull", 0); // CullMode.Off
             }
 
+            // glTF vertex colors multiply the base color. Unity's Standard
+            // shader ignores vertex colors, so bake each material's average
+            // vertex color into its color instead (this is what gives the
+            // tree/foliage cards their green tint over the neutral atlas).
+            Color vertexTint;
+            if (_materialVertexTint.TryGetValue(materialIndex, out vertexTint))
+            {
+                Color currentColor = material.color;
+                material.color = new Color(
+                    currentColor.r * vertexTint.r,
+                    currentColor.g * vertexTint.g,
+                    currentColor.b * vertexTint.b,
+                    currentColor.a * vertexTint.a);
+            }
+
             _materialCache[materialIndex] = material;
             _createdMaterials.Add(material);
             return material;
@@ -718,6 +810,20 @@ namespace StrangeTheory.EditorTools
             }
         }
 
+        private string GetExtractedTexturePath(int imageIndex, Dictionary<string, object> imageDict)
+        {
+            if (string.IsNullOrEmpty(_assetPath))
+            {
+                return null;
+            }
+
+            string mimeType = GetString(imageDict, "mimeType", "");
+            string extension = mimeType.IndexOf("png", StringComparison.OrdinalIgnoreCase) >= 0 ? ".png" : ".jpg";
+            string glbDir = Path.GetDirectoryName(_assetPath).Replace('\\', '/');
+            string extractedDir = Path.GetDirectoryName(glbDir).Replace('\\', '/') + "/ExtractedTextures";
+            return extractedDir + "/image_" + imageIndex.ToString("D3", CultureInfo.InvariantCulture) + extension;
+        }
+
         private Texture2D GetImageTexture(int imageIndex)
         {
             if (imageIndex < 0 || imageIndex >= _images.Count)
@@ -727,6 +833,25 @@ namespace StrangeTheory.EditorTools
             if (_imageTextureCache[imageIndex] != null)
             {
                 return _imageTextureCache[imageIndex];
+            }
+
+            // Preferred path: a real texture file extracted next to the GLB
+            // (HouseFurniture/ExtractedTextures/image_###.png|.jpg), imported
+            // by Unity's normal texture importer (correct sRGB handling).
+            // Falls back to decoding the embedded image bytes below.
+            Dictionary<string, object> imageDictForExternal = GetDictAt(_images, imageIndex);
+            if (imageDictForExternal != null)
+            {
+                string externalPath = GetExtractedTexturePath(imageIndex, imageDictForExternal);
+                Texture2D externalTexture = !string.IsNullOrEmpty(externalPath)
+                    ? AssetDatabase.LoadAssetAtPath<Texture2D>(externalPath)
+                    : null;
+                if (externalTexture != null)
+                {
+                    _imageTextureCache[imageIndex] = externalTexture;
+                    _texturesLoaded++;
+                    return externalTexture;
+                }
             }
 
             Dictionary<string, object> imageDict = GetDictAt(_images, imageIndex);

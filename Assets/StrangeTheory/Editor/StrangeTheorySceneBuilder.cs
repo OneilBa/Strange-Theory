@@ -167,6 +167,7 @@ namespace StrangeTheory.EditorTools
                                      "In that case select Alice.fbx > Rig tab > configure/CC Base bones once in the Inspector.");
                 }
                 TryAssignAliceDiffuseTextures(alicePath);
+                ConfigureExtractedHouseTextures(housePath);
 
                 EditorUtility.DisplayProgressBar("Strange Theory", "4/7 Checking the house and Alice can be instantiated...", 0.45f);
                 GameObject housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
@@ -206,10 +207,11 @@ namespace StrangeTheory.EditorTools
                     int houseTexturedMaterials;
                     List<string> houseMissingAtImport = new List<string>();
                     CountMaterialTextures(housePrefab, out houseTotalMaterials, out houseTexturedMaterials, houseMissingAtImport);
-                    Debug.Log("[Strange Theory] House prefab check: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture.");
-                    if (houseTotalMaterials > 0 && houseTexturedMaterials == 0)
+                    bool houseUsesExtracted = HouseUsesExtractedTextures(housePrefab, housePath);
+                    Debug.Log("[Strange Theory] House prefab check: " + houseTexturedMaterials + "/" + houseTotalMaterials + " materials have a base texture, using extracted texture files: " + houseUsesExtracted + ".");
+                    if (houseTotalMaterials > 0 && (houseTexturedMaterials * 2 < houseTotalMaterials || !houseUsesExtracted))
                     {
-                        Debug.LogWarning("[Strange Theory] The imported house has NO textured materials — forcing a clean reimport of " + housePath + " (this can take a few minutes)...");
+                        Debug.LogWarning("[Strange Theory] House textures need a refresh (textured " + houseTexturedMaterials + "/" + houseTotalMaterials + ", using extracted texture files: " + houseUsesExtracted + ", expected roughly 67/104 textured) — forcing a clean reimport of " + housePath + " (this can take a few minutes)...");
                         AssetDatabase.ImportAsset(housePath, ImportAssetOptions.ForceUpdate);
                         housePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
                         if (housePrefab != null)
@@ -641,13 +643,34 @@ namespace StrangeTheory.EditorTools
                     }
 
                     string destination = Path.Combine(targetAbs, Path.GetFileName(filePath));
-                    if (File.Exists(destination))
+                    if (!File.Exists(destination))
                     {
-                        continue;
+                        File.Copy(filePath, destination);
+                        copied++;
                     }
 
-                    File.Copy(filePath, destination);
-                    copied++;
+                    // Alice's FBX references many textures as .jpg while the
+                    // files in this repo are .jpeg (and vice versa). The FBX
+                    // importer matches by exact file name, so provide both.
+                    string variantExtension = null;
+                    if (extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
+                    {
+                        variantExtension = ".jpg";
+                    }
+                    else if (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase))
+                    {
+                        variantExtension = ".jpeg";
+                    }
+
+                    if (variantExtension != null)
+                    {
+                        string variantDestination = Path.Combine(targetAbs, Path.GetFileNameWithoutExtension(filePath) + variantExtension);
+                        if (!File.Exists(variantDestination))
+                        {
+                            File.Copy(filePath, variantDestination);
+                            copied++;
+                        }
+                    }
                 }
 
                 Debug.Log("[Strange Theory] Copied " + copied + " Alice texture file(s) into " + targetDir + " so the FBX importer finds her diffuse/normal maps.");
@@ -670,12 +693,18 @@ namespace StrangeTheory.EditorTools
         /// </summary>
         private static void ConfigureAliceTextureImporters(string alicePath)
         {
+            string modelDir = Path.GetDirectoryName(alicePath).Replace('\\', '/');
+            string characterRoot = Path.GetDirectoryName(Path.GetDirectoryName(modelDir)).Replace('\\', '/');
+            ConfigureTextureImportersInFolder(modelDir + "/textures", "Alice model folder");
+            ConfigureTextureImportersInFolder(characterRoot + "/textures", "Alice textures folder");
+        }
+
+        private static void ConfigureTextureImportersInFolder(string assetFolder, string label)
+        {
             try
             {
-                string modelDir = Path.GetDirectoryName(alicePath).Replace('\\', '/');
-                string targetDir = modelDir + "/textures";
-                string targetAbs = ToAbsoluteAssetPath(targetDir);
-                if (!Directory.Exists(targetAbs))
+                string folderAbs = ToAbsoluteAssetPath(assetFolder);
+                if (!Directory.Exists(folderAbs))
                 {
                     return;
                 }
@@ -683,7 +712,7 @@ namespace StrangeTheory.EditorTools
                 int normalMapsSet = 0;
                 int diffuseChecked = 0;
 
-                foreach (string filePath in Directory.GetFiles(targetAbs))
+                foreach (string filePath in Directory.GetFiles(folderAbs))
                 {
                     string extension = Path.GetExtension(filePath);
                     bool isTexture =
@@ -696,7 +725,7 @@ namespace StrangeTheory.EditorTools
                         continue;
                     }
 
-                    string assetPath = targetDir + "/" + Path.GetFileName(filePath);
+                    string assetPath = assetFolder + "/" + Path.GetFileName(filePath);
                     TextureImporter textureImporter = AssetImporter.GetAtPath(assetPath) as TextureImporter;
                     if (textureImporter == null)
                     {
@@ -737,12 +766,151 @@ namespace StrangeTheory.EditorTools
                     }
                 }
 
-                Debug.Log("[Strange Theory] Alice texture import settings fixed in " + targetDir +
+                Debug.Log("[Strange Theory] " + label + " texture import settings fixed in " + assetFolder +
                           " (normal maps set: " + normalMapsSet + ", diffuse files checked: " + diffuseChecked + ").");
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[Strange Theory] Could not fix Alice texture import settings: " + exception.Message);
+                Debug.LogWarning("[Strange Theory] Could not fix texture import settings in " + assetFolder + ": " + exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Makes sure the house textures extracted from the .glb
+        /// (HouseFurniture/ExtractedTextures/image_###.png|.jpg, with roles in
+        /// textures.json) are imported with the right settings BEFORE the GLB
+        /// importer runs: base-color/emissive = Default + sRGB, normal-only =
+        /// NormalMap, metallic/roughness-only = Default + linear.
+        /// </summary>
+        private static void ConfigureExtractedHouseTextures(string housePath)
+        {
+            try
+            {
+                string glbDir = Path.GetDirectoryName(housePath).Replace('\\', '/');
+                string extractedDir = Path.GetDirectoryName(glbDir).Replace('\\', '/') + "/ExtractedTextures";
+                string extractedAbs = ToAbsoluteAssetPath(extractedDir);
+                if (!Directory.Exists(extractedAbs))
+                {
+                    Debug.LogWarning("[Strange Theory] Extracted house texture folder not found at " + extractedDir + " - the importer will fall back to embedded textures.");
+                    return;
+                }
+
+                Dictionary<string, string> rolesByFile = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                string manifestAbs = Path.Combine(extractedAbs, "textures.json");
+                if (File.Exists(manifestAbs))
+                {
+                    object parsed = MiniJson.Parse(File.ReadAllText(manifestAbs));
+                    List<object> entries = parsed as List<object>;
+                    if (entries != null)
+                    {
+                        foreach (object entryObject in entries)
+                        {
+                            Dictionary<string, object> entry = entryObject as Dictionary<string, object>;
+                            if (entry == null)
+                            {
+                                continue;
+                            }
+
+                            object fileValue;
+                            string fileName = entry.TryGetValue("file", out fileValue) ? fileValue as string : null;
+                            if (string.IsNullOrEmpty(fileName))
+                            {
+                                continue;
+                            }
+
+                            object rolesValue;
+                            List<object> roleList = entry.TryGetValue("roles", out rolesValue) ? rolesValue as List<object> : null;
+                            string roleText = "";
+                            if (roleList != null)
+                            {
+                                foreach (object roleObject in roleList)
+                                {
+                                    string roleName = roleObject as string;
+                                    if (roleName != null)
+                                    {
+                                        roleText += "," + roleName;
+                                    }
+                                }
+                            }
+                            rolesByFile[fileName] = roleText;
+                        }
+                    }
+                }
+
+                int changedCount = 0;
+                foreach (string filePath in Directory.GetFiles(extractedAbs))
+                {
+                    string extension = Path.GetExtension(filePath);
+                    bool isTexture =
+                        extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                        extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase);
+                    if (!isTexture)
+                    {
+                        continue;
+                    }
+
+                    string fileName2 = Path.GetFileName(filePath);
+                    string assetPath = extractedDir + "/" + fileName2;
+                    TextureImporter textureImporter = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                    if (textureImporter == null)
+                    {
+                        AssetDatabase.ImportAsset(assetPath);
+                        continue;
+                    }
+
+                    string rolesText;
+                    bool hasRoles = rolesByFile.TryGetValue(fileName2, out rolesText);
+                    if (!hasRoles)
+                    {
+                        rolesText = "";
+                    }
+
+                    bool hasColorRole = rolesText.Contains("baseColor") || rolesText.Contains("emissive");
+                    bool isNormalOnly = rolesText.Contains("normal") && !hasColorRole && !rolesText.Contains("metallicRoughness");
+
+                    bool changed = false;
+                    if (isNormalOnly)
+                    {
+                        if (textureImporter.textureType != TextureImporterType.NormalMap)
+                        {
+                            textureImporter.textureType = TextureImporterType.NormalMap;
+                            changed = true;
+                        }
+                    }
+                    else
+                    {
+                        if (textureImporter.textureType != TextureImporterType.Default)
+                        {
+                            textureImporter.textureType = TextureImporterType.Default;
+                            changed = true;
+                        }
+
+                        bool wantSRGB = !hasRoles || hasColorRole;
+                        if (textureImporter.sRGBTexture != wantSRGB)
+                        {
+                            textureImporter.sRGBTexture = wantSRGB;
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        textureImporter.SaveAndReimport();
+                        changedCount++;
+                    }
+                    else
+                    {
+                        AssetDatabase.ImportAsset(assetPath);
+                    }
+                }
+
+                AssetDatabase.Refresh();
+                Debug.Log("[Strange Theory] Extracted house textures ready in " + extractedDir + " (settings changed for " + changedCount + " file(s)).");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Strange Theory] Could not configure extracted house textures: " + exception.Message);
             }
         }
 
@@ -980,9 +1148,13 @@ namespace StrangeTheory.EditorTools
 
                 groundMaterial = new Material(shader);
                 groundMaterial.name = "GroundMat";
-                groundMaterial.color = new Color(0.36f, 0.42f, 0.30f);
                 AssetDatabase.CreateAsset(groundMaterial, GroundMaterialPath);
             }
+
+            // Linear-space values (material colors are linear in a Linear
+            // project, so pick darker numbers than they look on screen).
+            groundMaterial.color = new Color(0.10f, 0.16f, 0.08f);
+            EditorUtility.SetDirty(groundMaterial);
 
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
@@ -1288,6 +1460,42 @@ namespace StrangeTheory.EditorTools
         // ------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------
+
+        private static bool HouseUsesExtractedTextures(GameObject housePrefab, string housePath)
+        {
+            string glbDir = Path.GetDirectoryName(housePath).Replace('\\', '/');
+            string extractedDir = Path.GetDirectoryName(glbDir).Replace('\\', '/') + "/ExtractedTextures";
+            if (!Directory.Exists(ToAbsoluteAssetPath(extractedDir)))
+            {
+                return true; // nothing to migrate to; embedded fallback is fine
+            }
+
+            foreach (Renderer renderer in housePrefab.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null || !material.HasProperty("_MainTex"))
+                    {
+                        continue;
+                    }
+
+                    Texture texture = material.GetTexture("_MainTex");
+                    if (texture == null)
+                    {
+                        continue;
+                    }
+
+                    string texturePath = AssetDatabase.GetAssetPath(texture);
+                    if (!string.IsNullOrEmpty(texturePath) &&
+                        texturePath.Replace('\\', '/').StartsWith(extractedDir, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
 
         private static string AuditTextures(GameObject house, GameObject alice)
         {
