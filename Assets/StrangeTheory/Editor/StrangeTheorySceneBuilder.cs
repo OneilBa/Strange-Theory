@@ -1602,6 +1602,15 @@ namespace StrangeTheory.EditorTools
                     continue;
                 }
 
+                // Guarantee looping clips really loop: without this the
+                // imported clip can end after ~1s and the Animator holds
+                // the last frame (legs frozen while she glides along).
+                if (spec.Loop && !clip.isLooping)
+                {
+                    clip.isLooping = true;
+                    EditorUtility.SetDirty(clip);
+                }
+
                 AnimatorState state = stateMachine.AddState(spec.StateName);
                 state.motion = clip;
                 state.speed = 1f;
@@ -1882,9 +1891,12 @@ namespace StrangeTheory.EditorTools
             girlStartPosition.y = 0f;
             meetPosition = entryPosition - outward * 1.1f + side * 0.55f;
             meetPosition.y = 0f;
-            doorwayPosition = entryPosition + outward * 0.2f + side * 0.85f;
+            // Cross the threshold near the door centre so the exit path
+            // goes through the opening, not through the wall beside it.
+            // The lateral offset only grows once she is safely outside.
+            doorwayPosition = entryPosition + outward * 0.2f + side * 0.1f;
             doorwayPosition.y = 0f;
-            outsidePosition = entryPosition + outward * 6.0f + side * 1.4f;
+            outsidePosition = entryPosition + outward * 6.0f + side * 1.2f;
             outsidePosition.y = 0f;
             triggerCenterPosition = entryPosition - outward * 0.7f;
             triggerCenterPosition.y = 1.1f;

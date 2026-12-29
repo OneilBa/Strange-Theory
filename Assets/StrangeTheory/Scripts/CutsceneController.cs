@@ -51,6 +51,8 @@ namespace StrangeTheory
         public float idleBeforeLaughDuration = 1.2f;
         public float laughDuration = 2.2f;
 
+        private static readonly int WalkingStateHash = Animator.StringToHash("Walking");
+
         private bool introDone;
         private bool cutsceneStarted;
         private bool cutsceneDone;
@@ -194,8 +196,8 @@ namespace StrangeTheory
             Vector3 side = new Vector3(-outward.z, 0f, outward.x);
             Vector3 girlStart = entryPosition - outward * 4.2f + side * 0.4f;
             Vector3 meet = entryPosition - outward * 1.1f + side * 0.55f;
-            Vector3 doorway = entryPosition + outward * 0.2f + side * 0.85f;
-            Vector3 outside = entryPosition + outward * 6.0f + side * 1.4f;
+            Vector3 doorway = entryPosition + outward * 0.2f + side * 0.1f;
+            Vector3 outside = entryPosition + outward * 6.0f + side * 1.2f;
             Vector3 triggerCentre = entryPosition - outward * 0.7f;
             triggerCentre.y = 1.1f;
             girlStart.y = 0f;
@@ -520,15 +522,21 @@ namespace StrangeTheory
 
             yield return StartCoroutine(WalkToMarker(meetMarker, "Walking"));
 
-            // She trips right in front of you and goes down.
-            PlayState("FallingDown", 0.08f);
-            yield return StartCoroutine(HoldFallen(1.4f));
+            // She trips right in front of you and goes down. Root motion
+            // is off, so the fall clip alone would leave her rotating at
+            // standing height (floating) — lower her rig with the fall,
+            // then raise it back as she gets up.
+            float standingY = npcRootY;
+            float fallenY = standingY - 0.68f;
+            PlayState("FallingDown", 0.12f);
+            yield return StartCoroutine(HoldFallen(1.4f, fallenY));
 
             PlayState("FallenIdle", 0.2f);
-            yield return StartCoroutine(HoldFallen(2.0f));
+            yield return StartCoroutine(HoldFallen(2.0f, fallenY));
 
             // ...and gets back up, a little embarrassed.
             PlayState("Idle", 0.3f);
+            yield return StartCoroutine(RiseToStanding(standingY));
 
             // Greeting: look at you, giggle at herself, settle back to idle.
             yield return StartCoroutine(FaceNpcTowardsPlayer(0.7f));
@@ -563,7 +571,12 @@ namespace StrangeTheory
                 yield break;
             }
 
-            PlayState(stateName, 0.12f);
+            // Don't re-CrossFade to Walking at every waypoint segment
+            // (that resets the stride); only start it if not already in it.
+            if (!IsInState(stateName))
+            {
+                PlayState(stateName, 0.12f);
+            }
 
             Vector3 target = new Vector3(marker.position.x, npcRootY, marker.position.z);
 
@@ -587,11 +600,39 @@ namespace StrangeTheory
                 newPosition.y = npcRootY;
                 npcTransform.position = newPosition;
 
+                // Safeguard: if the walk clip still ends up non-looping,
+                // its normalized time runs past 1 and the pose freezes.
+                // Restart it at the loop point so her legs keep moving.
+                if (npcAnimator != null && stateName == "Walking")
+                {
+                    AnimatorStateInfo currentInfo = npcAnimator.GetCurrentAnimatorStateInfo(0);
+                    if (currentInfo.shortNameHash == WalkingStateHash && currentInfo.normalizedTime > 1.05f)
+                    {
+                        float loopPoint = currentInfo.normalizedTime - Mathf.Floor(currentInfo.normalizedTime);
+                        npcAnimator.Play("Walking", 0, loopPoint);
+                    }
+                }
+
                 AimPlayerAtNpc();
                 yield return null;
             }
 
             MoveNpcTo(target);
+        }
+
+        private bool IsInState(string stateName)
+        {
+            if (npcAnimator == null || npcAnimator.runtimeAnimatorController == null)
+            {
+                return false;
+            }
+
+            int hash = Animator.StringToHash(stateName);
+            if (npcAnimator.IsInTransition(0))
+            {
+                return npcAnimator.GetNextAnimatorStateInfo(0).shortNameHash == hash;
+            }
+            return npcAnimator.GetCurrentAnimatorStateInfo(0).shortNameHash == hash;
         }
 
         private IEnumerator FaceNpcTowardsPlayer(float duration)
@@ -606,17 +647,59 @@ namespace StrangeTheory
             }
         }
 
-        // While she's on the floor: keep the camera aimed down at her,
-        // but don't rotate her yaw (she'd spin around lying down).
-        private IEnumerator HoldFallen(float duration)
+        // While she's falling / on the floor: ease her rig down to the
+        // fallen height (so she lands on the ground instead of floating
+        // at standing height), keep the camera aimed at her, and don't
+        // rotate her yaw (she'd spin around while lying down).
+        private IEnumerator HoldFallen(float duration, float endY)
         {
+            if (npcTransform == null)
+            {
+                yield break;
+            }
+
+            float startY = npcTransform.position.y;
             float elapsed = 0f;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+                float eased = t * t * (3f - 2f * t);
+                Vector3 position = npcTransform.position;
+                position.y = Mathf.Lerp(startY, endY, eased);
+                npcTransform.position = position;
                 AimPlayerAtNpc(0.4f);
                 yield return null;
             }
+        }
+
+        // Getting up: raise the rig back to standing height while the
+        // Idle crossfade plays, camera following her up.
+        private IEnumerator RiseToStanding(float standingY)
+        {
+            if (npcTransform == null)
+            {
+                yield break;
+            }
+
+            const float duration = 0.45f;
+            float startY = npcTransform.position.y;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = t * t * (3f - 2f * t);
+                Vector3 position = npcTransform.position;
+                position.y = Mathf.Lerp(startY, standingY, eased);
+                npcTransform.position = position;
+                AimPlayerAtNpc(Mathf.Lerp(0.4f, 1.35f, eased));
+                yield return null;
+            }
+
+            Vector3 finalPosition = npcTransform.position;
+            finalPosition.y = standingY;
+            npcTransform.position = finalPosition;
         }
 
         private IEnumerator HoldCurrentState(float duration)
