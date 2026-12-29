@@ -2083,8 +2083,8 @@ namespace StrangeTheory.EditorTools
             if (fadeRenderer != null)
             {
                 fadeRenderer.sharedMaterial = fadeMaterial;
-                fadeRenderer.castShadow = false;
-                fadeRenderer.receiveShadow = false;
+                fadeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                fadeRenderer.receiveShadows = false;
             }
 
             // Entrance trigger just inside the front door. The kinematic
