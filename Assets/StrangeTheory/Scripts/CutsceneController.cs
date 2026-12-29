@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace StrangeTheory
 {
@@ -17,7 +16,7 @@ namespace StrangeTheory
     ///   4. Control is handed back to the player.
     ///
     /// The scene builder (Tools > Strange Theory > Build Main Scene)
-    /// creates the trigger, the fade overlay and all markers, and wires
+    /// creates the trigger, the camera fade quad and all markers, and wires
     /// the references below. Alice's Animator must contain the states
     /// Idle / WalkStart / Walking / WalkStop / Laughing (the builder's
     /// controller has all of these).
@@ -31,7 +30,9 @@ namespace StrangeTheory
         public Transform playerCameraHolder;
         public Transform npcTransform;
         public Animator npcAnimator;
-        public Image fadeImage;
+        public Material fadeMaterial;
+        public Transform fadeQuad;
+        public Camera fadeCamera;
 
         [Header("Markers")]
         public Transform girlStartMarker;
@@ -71,13 +72,8 @@ namespace StrangeTheory
                 PlayState("Idle", 0f);
             }
 
-            if (fadeImage != null)
-            {
-                Color fadeColor = fadeImage.color;
-                fadeColor.a = 1f;
-                fadeImage.color = fadeColor;
-                fadeImage.enabled = true;
-            }
+            SetFadeAlpha(1f);
+            SetFadeVisible(true);
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -127,10 +123,7 @@ namespace StrangeTheory
             }
 
             SetFadeAlpha(0f);
-            if (fadeImage != null)
-            {
-                fadeImage.enabled = false;
-            }
+            SetFadeVisible(false);
 
             introDone = true;
 
@@ -364,14 +357,44 @@ namespace StrangeTheory
 
         private void SetFadeAlpha(float alpha)
         {
-            if (fadeImage == null)
+            FitFadeQuadToCamera();
+
+            if (fadeMaterial != null)
+            {
+                Color color = fadeMaterial.color;
+                color.a = Mathf.Clamp01(alpha);
+                fadeMaterial.color = color;
+            }
+        }
+
+        private void SetFadeVisible(bool visible)
+        {
+            if (fadeQuad != null)
+            {
+                Renderer fadeRenderer = fadeQuad.GetComponent<Renderer>();
+                if (fadeRenderer != null)
+                {
+                    fadeRenderer.enabled = visible;
+                }
+            }
+        }
+
+        // The fade is a quad parented to the camera. Resize it every call
+        // so it always covers the whole frustum at its fixed distance,
+        // whatever the aspect ratio / window size.
+        private void FitFadeQuadToCamera()
+        {
+            if (fadeQuad == null || fadeCamera == null)
             {
                 return;
             }
 
-            Color color = fadeImage.color;
-            color.a = Mathf.Clamp01(alpha);
-            fadeImage.color = color;
+            const float distance = 0.35f;
+            float height = 2f * distance * Mathf.Tan(fadeCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float width = height * Mathf.Max(0.01f, fadeCamera.aspect);
+            fadeQuad.localPosition = new Vector3(0f, 0f, distance);
+            fadeQuad.localRotation = Quaternion.identity;
+            fadeQuad.localScale = new Vector3(width * 1.05f, height * 1.05f, 1f);
         }
 
         private bool IsPlayer(Collider other)
@@ -411,6 +434,11 @@ namespace StrangeTheory
             if (npcTransform != null && npcAnimator == null)
             {
                 npcAnimator = npcTransform.GetComponentInChildren<Animator>(true);
+            }
+
+            if (fadeCamera == null && playerCameraHolder != null)
+            {
+                fadeCamera = playerCameraHolder.GetComponent<Camera>();
             }
 
         }

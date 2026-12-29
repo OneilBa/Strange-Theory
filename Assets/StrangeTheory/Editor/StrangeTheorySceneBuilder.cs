@@ -2031,26 +2031,61 @@ namespace StrangeTheory.EditorTools
             Transform doorwayMarker = CreateMarker("Cutscene_Doorway", doorwayPosition, cutsceneRoot.transform);
             Transform outsideMarker = CreateMarker("Cutscene_Outside", outsidePosition, cutsceneRoot.transform);
 
-            // Black fade overlay (Play mode only; invisible in Scene view).
-            GameObject fadeRoot = new GameObject("FadeCanvas", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
-            fadeRoot.transform.SetParent(cutsceneRoot.transform, false);
-            Canvas canvas = fadeRoot.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
-            UnityEngine.UI.CanvasScaler scaler = fadeRoot.GetComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            // Black fade: a quad glued in front of the camera with a
+            // depth-test-off unlit shader. (No UGUI package needed — this
+            // project intentionally uses built-in modules only.)
+            Transform fadeCameraHolder = player.transform.Find("Main Camera");
+            Camera fadeCamera = fadeCameraHolder != null ? fadeCameraHolder.GetComponent<Camera>() : null;
+            EnsureFolder(MaterialsFolder);
 
-            GameObject fadeImageObject = new GameObject("BlackFade", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            fadeImageObject.transform.SetParent(fadeRoot.transform, false);
-            RectTransform fadeRect = fadeImageObject.GetComponent<RectTransform>();
-            fadeRect.anchorMin = Vector2.zero;
-            fadeRect.anchorMax = Vector2.one;
-            fadeRect.offsetMin = Vector2.zero;
-            fadeRect.offsetMax = Vector2.zero;
-            UnityEngine.UI.Image fadeImage = fadeImageObject.GetComponent<UnityEngine.UI.Image>();
-            fadeImage.color = new Color(0f, 0f, 0f, 1f);
-            fadeImage.raycastTarget = false;
+            Shader fadeShader = Shader.Find("Strange Theory/Black Fade");
+            if (fadeShader == null)
+            {
+                fadeShader = Shader.Find("Unlit/Transparent");
+            }
+            if (fadeShader == null)
+            {
+                fadeShader = Shader.Find("Standard");
+            }
+
+            string fadeMaterialPath = MaterialsFolder + "/BlackFadeMat.mat";
+            Material fadeMaterial = AssetDatabase.LoadAssetAtPath<Material>(fadeMaterialPath);
+            if (fadeMaterial == null)
+            {
+                fadeMaterial = new Material(fadeShader);
+                fadeMaterial.name = "BlackFadeMat";
+                AssetDatabase.CreateAsset(fadeMaterial, fadeMaterialPath);
+            }
+            fadeMaterial.color = new Color(0f, 0f, 0f, 1f);
+            fadeMaterial.renderQueue = 3100;
+            if (fadeShader != null && fadeShader.name == "Standard" && fadeMaterial.HasProperty("_Mode"))
+            {
+                fadeMaterial.SetFloat("_Mode", 2f);
+                fadeMaterial.EnableKeyword("_ALPHABLEND_ON");
+            }
+            EditorUtility.SetDirty(fadeMaterial);
+
+            GameObject fadeQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            fadeQuad.name = "BlackFadeQuad";
+            if (fadeCameraHolder != null)
+            {
+                fadeQuad.transform.SetParent(fadeCameraHolder, false);
+            }
+            fadeQuad.transform.localPosition = new Vector3(0f, 0f, 0.35f);
+            fadeQuad.transform.localRotation = Quaternion.identity;
+            fadeQuad.transform.localScale = new Vector3(10f, 10f, 1f);
+            Collider fadeCollider = fadeQuad.GetComponent<Collider>();
+            if (fadeCollider != null)
+            {
+                UnityEngine.Object.DestroyImmediate(fadeCollider);
+            }
+            MeshRenderer fadeRenderer = fadeQuad.GetComponent<MeshRenderer>();
+            if (fadeRenderer != null)
+            {
+                fadeRenderer.sharedMaterial = fadeMaterial;
+                fadeRenderer.castShadow = false;
+                fadeRenderer.receiveShadow = false;
+            }
 
             // Entrance trigger just inside the front door. The kinematic
             // Rigidbody makes CharacterController trigger events fire.
@@ -2080,7 +2115,9 @@ namespace StrangeTheory.EditorTools
             cutscene.playerCameraHolder = firstPerson != null ? firstPerson.cameraHolder : player.transform.Find("Main Camera");
             cutscene.npcTransform = alice.transform;
             cutscene.npcAnimator = alice.GetComponentInChildren<Animator>(true);
-            cutscene.fadeImage = fadeImage;
+            cutscene.fadeMaterial = fadeMaterial;
+            cutscene.fadeQuad = fadeQuad.transform;
+            cutscene.fadeCamera = fadeCamera;
             cutscene.girlStartMarker = girlStartMarker;
             cutscene.meetMarker = meetMarker;
             cutscene.doorwayMarker = doorwayMarker;
