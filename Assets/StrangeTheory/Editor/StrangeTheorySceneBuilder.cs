@@ -724,9 +724,9 @@ namespace StrangeTheory.EditorTools
                             textureImporter.textureType = TextureImporterType.Default;
                             changed = true;
                         }
-                        if (!textureImporter.sRGB)
+                        if (!textureImporter.sRGBTexture)
                         {
-                            textureImporter.sRGB = true;
+                            textureImporter.sRGBTexture = true;
                             changed = true;
                         }
                     }
